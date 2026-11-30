@@ -131,7 +131,7 @@ const AadhaarVerification = () => {
 
       {/* Left Column: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-3 sm:p-6 md:p-8 relative overflow-y-auto h-full hide-scrollbar z-10">
-        <div className="w-full max-w-md bg-white/70 backdrop-blur-2xl border border-orange-100/60 rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-[0_24px_50px_rgba(251,146,60,0.06)] transition-all duration-300 animate-reveal-up">
+        <div className="w-full max-w-md bg-white/95 border border-orange-100/60 rounded-[2rem] p-5 sm:p-6 md:p-8 shadow-[0_24px_50px_rgba(251,146,60,0.06)] transition-all duration-300 animate-reveal-up">
           
           <div className="flex items-center justify-between mb-4">
              <div className="w-11 h-11 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/10 text-white relative">

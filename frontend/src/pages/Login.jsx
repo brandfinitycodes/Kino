@@ -5,6 +5,7 @@ import { LogIn, Mail, Lock, AlertCircle, Eye, EyeOff, Check, ArrowRight, Sun, Sp
 import { Instagram, Youtube, Twitter } from '../components/SocialIcons';
 import { motion } from 'framer-motion';
 import OtpVerificationModal from '../components/OtpVerificationModal';
+import ForgotPasswordModal from '../components/ForgotPasswordModal';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -12,6 +13,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [resetSuccessMsg, setResetSuccessMsg] = useState('');
+  const [showForgotModal, setShowForgotModal] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // Google OTP Verification Modal State
@@ -61,7 +64,7 @@ const Login = () => {
 
   React.useEffect(() => {
     let script = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-    
+
     const initializeGsi = () => {
       if (window.google) {
         try {
@@ -134,7 +137,7 @@ const Login = () => {
 
   return (
     <div className="h-[calc(100dvh-5rem)] overflow-hidden w-full flex bg-[#FAF9F6] font-sans text-slate-900 relative">
-      
+
       {/* Decorative Morning Backdrop Glows */}
       <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-gradient-to-tr from-amber-300/30 to-orange-400/0 rounded-full blur-[100px] pointer-events-none z-0" />
       <div className="absolute bottom-[5%] right-[20%] w-[350px] h-[350px] bg-gradient-to-tr from-orange-300/15 to-amber-200/0 rounded-full blur-[80px] pointer-events-none z-0" />
@@ -173,21 +176,12 @@ const Login = () => {
 
       {/* Left Column: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 md:p-12 relative h-full z-10">
-        <div className="w-full max-w-md bg-white/95 backdrop-blur-sm border border-orange-100/60 rounded-[2rem] p-8 sm:p-10 md:p-12 shadow-[0_24px_50px_rgba(251,146,60,0.06)] hover:shadow-[0_32px_60px_rgba(251,146,60,0.12)] transition-all duration-300 animate-reveal-up">
-          
+        <div className="w-full max-w-md bg-white/95 border border-orange-100/60 rounded-[2rem] p-8 sm:p-10 md:p-12 shadow-[0_24px_50px_rgba(251,146,60,0.06)] hover:shadow-[0_32px_60px_rgba(251,146,60,0.12)] transition-all duration-300 animate-reveal-up">
+
           <div className="mb-6 sm:mb-8">
-            <div className="w-14 h-14 bg-gradient-to-tr from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-orange-500/10 text-white relative">
-              <span className="absolute inset-0 bg-white/20 rounded-2xl animate-ping opacity-25"></span>
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="flex items-center justify-center"
-              >
-                <Sun size={24} />
-              </motion.div>
-            </div>
+            {/* <h3 className='text-4xl font-extrabold my-2 text-orange-400'>Login</h3> */}
             <h2 className="text-3xl font-black font-display tracking-tight text-slate-900 mb-1">Rise & Shine</h2>
-            <p className="text-sm text-slate-500 font-medium font-sans">Good morning! Enter details to access your dashboard.</p>
+            <p className="text-sm text-slate-500 font-medium font-sans">Enter details to access your dashboard.</p>
           </div>
 
           {error && (
@@ -259,13 +253,25 @@ const Login = () => {
                 </div>
                 <span className="text-xs sm:text-sm font-bold text-slate-500 group-hover/cb:text-slate-800 transition-colors select-none">Remember for 30 days</span>
               </label>
-              
-              <a href="#" className="text-xs sm:text-sm font-bold text-amber-600 hover:text-orange-700 transition-colors">Forgot password?</a>
-            </div>
 
-            <button 
-              type="submit" 
-              disabled={loading} 
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(true)}
+                className="text-xs sm:text-sm font-bold text-amber-600 hover:text-orange-700 transition-colors cursor-pointer"
+              >
+                Forgot password?
+              </button>
+            </div>
+            {resetSuccessMsg && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+                <Check size={14} className="shrink-0" />
+                <span>{resetSuccessMsg}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
               className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm uppercase tracking-widest shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all mt-4 cursor-pointer flex items-center justify-center gap-2 group/btn disabled:opacity-75 disabled:cursor-not-allowed"
             >
               {loading ? (
@@ -290,14 +296,14 @@ const Login = () => {
       {/* Right Column: Visual Panel */}
       <div className="hidden lg:flex w-1/2 bg-[#FAF9F6] p-6 h-full z-10 relative">
         <div className="w-full h-full bg-[#ffeecf]/70 border border-orange-100/30 rounded-[2.5rem] relative overflow-hidden shadow-[inset_0_4px_30px_rgba(0,0,0,0.01)] flex flex-col justify-around p-8 lg:p-10 xl:p-14">
-          
+
           {/* Faint Dotted Grid Pattern Overlay */}
           <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #EA580C 1.5px, transparent 1.5px)', backgroundSize: '32px 32px' }} />
 
           {/* Abstract soft glowing shapes */}
           <div className="absolute top-[10%] right-[10%] w-[350px] h-[350px] bg-gradient-to-tr from-amber-300/15 to-orange-400/0 rounded-full blur-[90px] pointer-events-none z-0"></div>
           <div className="absolute bottom-[10%] left-[10%] w-[300px] h-[300px] bg-gradient-to-tr from-orange-400/10 to-amber-200/0 rounded-full blur-[80px] pointer-events-none z-0"></div>
-          
+
           {/* Header Text */}
           <div className="relative z-10 text-slate-900 mt-4">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 border border-orange-100/60 shadow-sm mb-6">
@@ -305,14 +311,14 @@ const Login = () => {
               <span className="text-[10px] font-black uppercase tracking-widest text-orange-600">Rise & Shine Network</span>
             </div>
             <h1 className="text-[44px] font-black font-display tracking-tight leading-[1.15] mb-5 text-slate-900">
-              Where morning <br/>ambition meets <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">brand reach.</span>
+              Where morning <br />ambition meets <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">brand reach.</span>
             </h1>
             {/* Text description and Social Icons placed horizontally */}
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mt-6 animate-reveal-up select-none border-t border-orange-100/30 pt-6 max-w-md xl:max-w-xl">
               <p className="text-slate-500 font-medium text-sm leading-relaxed max-w-sm">
                 Connect with top-tier brands, manage active campaigns, and accelerate your growth all from one unified intelligence console.
               </p>
-              
+
               <div className="flex items-center gap-4 shrink-0">
                 <div className="h-8 w-px bg-slate-200 hidden xl:block"></div>
                 <div className="flex gap-4">
@@ -334,7 +340,7 @@ const Login = () => {
                     className="text-slate-800 hover:text-slate-900 cursor-pointer transition-colors"
                     whileHover={{ scale: 1.15 }}
                     whileTap={{ scale: 0.95 }}
-                >
+                  >
                     <Twitter size={22} />
                   </motion.div>
                 </div>
@@ -346,24 +352,24 @@ const Login = () => {
 
           {/* Decorative morning card */}
           <div className="relative z-10 flex justify-center">
-             <div className="w-full max-w-sm bg-white border border-orange-100/50 rounded-3xl p-6 shadow-[0_12px_30px_rgba(234,88,12,0.03)] hover:shadow-[0_20px_45px_rgba(234,88,12,0.06)] transition-all duration-500 group">
-               <div className="flex items-center justify-between mb-4">
-                 <div className="flex items-center gap-2">
-                   <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></div>
-                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Active Campaign Pulse</span>
-                 </div>
-                 <span className="text-xs font-black text-orange-600">+🪙24,800 today</span>
-               </div>
-               <div className="space-y-3">
-                 <div className="h-2 w-full bg-slate-50 rounded-full"></div>
-                 <div className="h-2 w-4/5 bg-slate-50 rounded-full"></div>
-                 <div className="h-10 w-full bg-orange-50/30 border border-orange-100/30 rounded-xl mt-4 flex items-center justify-between px-3 text-[10px] font-black text-slate-700">
-                   <span>Nike Autumn Campaign</span>
-                   <span className="text-orange-600 uppercase tracking-widest text-[9px] bg-orange-100/50 px-2 py-0.5 rounded">APPROVED</span>
-                 </div>
-               </div>
+            <div className="w-full max-w-sm bg-white border border-orange-100/50 rounded-3xl p-6 shadow-[0_12px_30px_rgba(234,88,12,0.03)] hover:shadow-[0_20px_45px_rgba(234,88,12,0.06)] transition-all duration-500 group">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Active Campaign Pulse</span>
+                </div>
+                <span className="text-xs font-black text-orange-600">+🪙24,800 today</span>
               </div>
-           </div>
+              <div className="space-y-3">
+                <div className="h-2 w-full bg-slate-50 rounded-full"></div>
+                <div className="h-2 w-4/5 bg-slate-50 rounded-full"></div>
+                <div className="h-10 w-full bg-orange-50/30 border border-orange-100/30 rounded-xl mt-4 flex items-center justify-between px-3 text-[10px] font-black text-slate-700">
+                  <span>Nike Autumn Campaign</span>
+                  <span className="text-orange-600 uppercase tracking-widest text-[9px] bg-orange-100/50 px-2 py-0.5 rounded">APPROVED</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
         </div>
       </div>
@@ -374,6 +380,18 @@ const Login = () => {
         email={otpEmail}
         onVerificationSuccess={handleOtpVerified}
         title="Verify Google Account Email"
+      />
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={email}
+        onSuccess={(resetEmail, msg) => {
+          setEmail(resetEmail);
+          setPassword('');
+          setError('');
+          setResetSuccessMsg(msg || 'Password reset successfully. Please sign in.');
+        }}
       />
     </div>
   );

@@ -67,11 +67,25 @@ const createDeal = async (req, res) => {
     const existingDeal = await Deal.findOne({ applicationId });
     if (existingDeal) return res.status(200).json(existingDeal);
 
+    const campaign = application.campaignId;
+    const isPhysical = campaign?.campaignType === 'ugc' && campaign?.productRequirement === 'physical_shipment';
+
     const deal = new Deal({ 
       applicationId,
-      brandId: application.campaignId?.brandId,
+      brandId: campaign?.brandId,
       creatorId: application.creatorId?._id || application.creatorId,
-      budget: application.campaignId?.budget || 0,
+      budget: campaign?.budget || 0,
+      campaignType: campaign?.campaignType || 'digital',
+      productRequirement: campaign?.productRequirement || 'none',
+      shippingDetails: {
+        isPhysicalProduct: isPhysical,
+        requiresReturn: Boolean(campaign?.productDetails?.requiresReturn),
+        productName: campaign?.productDetails?.productName || '',
+        productValue: campaign?.productDetails?.productValue || 0,
+        returnShipment: {
+          returnAddress: campaign?.productDetails?.returnAddress || {}
+        }
+      },
       status: 'pending_payment',
       paymentDetails: { status: 'pending' }
     });
@@ -181,7 +195,15 @@ const fundDeal = async (req, res) => {
     await brandWallet.save({ session });
 
     // 3. Update Deal Status
-    deal.status = 'in_progress';
+    const isPhysical = deal.productRequirement === 'physical_shipment' || deal.shippingDetails?.isPhysicalProduct;
+    if (isPhysical) {
+      deal.status = 'awaiting_address';
+    } else {
+      deal.status = 'in_progress';
+      if (!deal.deadline) {
+        deal.deadline = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+      }
+    }
     deal.paymentDetails.status = 'funds_secured_held';
     await deal.save({ session });
 
@@ -253,17 +275,32 @@ const fundDeal = async (req, res) => {
     // 7. Send Notifications (after transaction commit)
     try {
       const dealTitle = await getDealTitle(deal);
-      if (creatorUserId) {
-        await Notification.create({
-          userId: creatorUserId,
-          message: `Payment of 🪙${deal.budget.toLocaleString()} secured for deal "${dealTitle}". You can now begin work!`
-        });
-      }
-      if (brandUserId) {
-        await Notification.create({
-          userId: brandUserId,
-          message: `Payment of 🪙${deal.budget.toLocaleString()} locked in escrow for deal "${dealTitle}". Deal is now in progress.`
-        });
+      if (isPhysical) {
+        if (creatorUserId) {
+          await Notification.create({
+            userId: creatorUserId,
+            message: `Brand funded 🪙${deal.budget.toLocaleString()} for "${dealTitle}". Please confirm your delivery address to receive the product!`
+          });
+        }
+        if (brandUserId) {
+          await Notification.create({
+            userId: brandUserId,
+            message: `Escrow locked for "${dealTitle}". Waiting for creator to confirm delivery address.`
+          });
+        }
+      } else {
+        if (creatorUserId) {
+          await Notification.create({
+            userId: creatorUserId,
+            message: `Payment of 🪙${deal.budget.toLocaleString()} secured for deal "${dealTitle}". You can now begin work!`
+          });
+        }
+        if (brandUserId) {
+          await Notification.create({
+            userId: brandUserId,
+            message: `Payment of 🪙${deal.budget.toLocaleString()} locked in escrow for deal "${dealTitle}". Deal is now in progress.`
+          });
+        }
       }
     } catch (notifErr) {
       console.error("Notification Error (non-critical):", notifErr.message);
@@ -282,7 +319,7 @@ const fundDeal = async (req, res) => {
 
 const submitContent = async (req, res) => {
   const { id } = req.params;
-  const { contentUrl } = req.body;
+  const { contentUrl, isWatermarked = true } = req.body;
   try {
     const deal = await Deal.findById(id);
     if (!deal) return res.status(404).json({ message: 'Deal not found' });
@@ -291,8 +328,15 @@ const submitContent = async (req, res) => {
     }
 
     deal.contentUrl = contentUrl;
+    if (!deal.deliverables) deal.deliverables = {};
+    deal.deliverables.isWatermarked = Boolean(isWatermarked);
+    deal.deliverables.watermarkedUrl = contentUrl;
+    deal.deliverables.submittedAt = new Date();
+
     deal.status = 'in_review';
     deal.submittedAt = new Date();
+    // 10-day auto-release timer
+    deal.autoReleaseAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
     await deal.save();
 
     // Send Notification to Brand
@@ -302,7 +346,7 @@ const submitContent = async (req, res) => {
         const dealTitle = await getDealTitle(deal);
         await Notification.create({
           userId: brandUserId,
-          message: `Deliverables submitted for deal "${dealTitle}". Click to review submission.`
+          message: `Deliverables (${isWatermarked ? 'Watermarked Preview' : 'Preview'}) submitted for deal "${dealTitle}". Please review within 10 days.`
         });
       }
     } catch (notifErr) {
@@ -313,6 +357,103 @@ const submitContent = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+};
+
+// Helper to release funds securely in a transaction
+const releaseDealFundsHelper = async (deal, session, creatorUserId, brandUserId) => {
+  deal.status = 'completed';
+  deal.paymentDetails.status = 'released';
+  deal.autoReleaseAt = null;
+
+  const PlatformConfig = require('../models/PlatformConfig');
+  let config = await PlatformConfig.findOne().session(session);
+  let feePercentage = config ? (config.platformFeePercentage || 0) : 0;
+  const platformFeeAmount = (deal.budget * feePercentage) / 100;
+  const finalPayoutAmount = deal.budget - platformFeeAmount;
+
+  deal.platformFeePercentage = feePercentage;
+  deal.platformFeeAmount = platformFeeAmount;
+
+  if (creatorUserId) {
+    let creatorWallet = await Wallet.findOne({ userId: creatorUserId }).session(session);
+    if (!creatorWallet) creatorWallet = new Wallet({ userId: creatorUserId });
+
+    creatorWallet.fundsSecured = Math.max(0, (creatorWallet.fundsSecured || 0) - deal.budget);
+    creatorWallet.balance = (creatorWallet.balance || 0) + finalPayoutAmount;
+    creatorWallet.totalEarned = (creatorWallet.totalEarned || 0) + finalPayoutAmount;
+    await creatorWallet.save({ session });
+
+    const payoutTx = new Transaction({
+      userId: creatorUserId,
+      amount: finalPayoutAmount,
+      type: 'credit',
+      status: 'completed',
+      description: `Payout released for Deal #${deal._id}`,
+      relatedDealId: deal._id
+    });
+    await payoutTx.save({ session });
+  }
+
+  if (brandUserId) {
+    let brandWallet = await Wallet.findOne({ userId: brandUserId }).session(session);
+    if (brandWallet) {
+      brandWallet.fundsSecured = Math.max(0, (brandWallet.fundsSecured || 0) - deal.budget);
+      await brandWallet.save({ session });
+
+      const releaseTx = new Transaction({
+        userId: brandUserId,
+        amount: deal.budget,
+        type: 'funds_secured_release',
+        status: 'completed',
+        description: `Funds-secured released to Creator for Deal #${deal._id}`,
+        relatedDealId: deal._id
+      });
+      await releaseTx.save({ session });
+    }
+  }
+};
+
+const resolveDealParticipants = async (deal, session = null) => {
+  let creatorUserId = null;
+  let brandUserId = null;
+
+  if (deal.brandId) {
+    const brand = session 
+      ? await BrandProfile.findById(deal.brandId).session(session) 
+      : await BrandProfile.findById(deal.brandId);
+    brandUserId = brand?.userId;
+  }
+  if (deal.creatorId) {
+    const creator = session 
+      ? await CreatorProfile.findById(deal.creatorId).session(session) 
+      : await CreatorProfile.findById(deal.creatorId);
+    creatorUserId = creator?.userId;
+  }
+  if ((!creatorUserId || !brandUserId) && deal.applicationId) {
+    const app = session 
+      ? await Application.findById(deal.applicationId).populate('creatorId campaignId').session(session) 
+      : await Application.findById(deal.applicationId).populate('creatorId campaignId');
+    if (app) {
+      if (!creatorUserId && app.creatorId) {
+        const creator = session 
+          ? await CreatorProfile.findById(app.creatorId._id || app.creatorId).session(session) 
+          : await CreatorProfile.findById(app.creatorId._id || app.creatorId);
+        creatorUserId = creator?.userId;
+      }
+      if (!brandUserId && app.campaignId) {
+        const campaign = session 
+          ? await Campaign.findById(app.campaignId._id || app.campaignId).session(session) 
+          : await Campaign.findById(app.campaignId._id || app.campaignId);
+        if (campaign?.brandId) {
+          const brand = session 
+            ? await BrandProfile.findById(campaign.brandId).session(session) 
+            : await BrandProfile.findById(campaign.brandId);
+          brandUserId = brand?.userId;
+        }
+      }
+    }
+  }
+  return { creatorUserId, brandUserId };
 };
 
 const reviewContent = async (req, res) => {
@@ -336,84 +477,26 @@ const reviewContent = async (req, res) => {
       return res.status(400).json({ message: 'Deal is not waiting for review.' });
     }
 
-    let creatorUserId, brandUserId;
-    if (deal.brandId) {
-      const brand = await BrandProfile.findById(deal.brandId).session(session);
-      brandUserId = brand?.userId;
-    }
-    if (deal.creatorId) {
-      const creator = await CreatorProfile.findById(deal.creatorId).session(session);
-      creatorUserId = creator?.userId;
-    }
-    if ((!creatorUserId || !brandUserId) && deal.applicationId) {
-      const app = await Application.findById(deal.applicationId).populate('creatorId campaignId').session(session);
-      if (app) {
-        if (!creatorUserId && app.creatorId) {
-          const creator = await CreatorProfile.findById(app.creatorId._id || app.creatorId).session(session);
-          creatorUserId = creator?.userId;
-        }
-        if (!brandUserId && app.campaignId) {
-          const campaign = await Campaign.findById(app.campaignId._id || app.campaignId).session(session);
-          if (campaign?.brandId) {
-            const brand = await BrandProfile.findById(campaign.brandId).session(session);
-            brandUserId = brand?.userId;
-          }
-        }
-      }
-    }
+    const { creatorUserId, brandUserId } = await resolveDealParticipants(deal, session);
 
     if (action === 'approve') {
-      deal.status = 'completed';
-      deal.paymentDetails.status = 'released';
+      if (!deal.deliverables) deal.deliverables = {};
+      deal.deliverables.approvedAt = new Date();
+      deal.autoReleaseAt = null;
 
-      const PlatformConfig = require('../models/PlatformConfig');
-      let config = await PlatformConfig.findOne().session(session);
-      let feePercentage = config ? (config.platformFeePercentage || 0) : 0;
-      const platformFeeAmount = (deal.budget * feePercentage) / 100;
-      const finalPayoutAmount = deal.budget - platformFeeAmount;
+      const requiresReturn = Boolean(deal.shippingDetails?.requiresReturn);
+      const isWatermarked = Boolean(deal.deliverables?.isWatermarked);
 
-      deal.platformFeePercentage = feePercentage;
-      deal.platformFeeAmount = platformFeeAmount;
-
-      if (creatorUserId) {
-        let creatorWallet = await Wallet.findOne({ userId: creatorUserId }).session(session);
-        if (!creatorWallet) creatorWallet = new Wallet({ userId: creatorUserId });
-
-        creatorWallet.fundsSecured = Math.max(0, (creatorWallet.fundsSecured || 0) - deal.budget);
-        creatorWallet.balance = (creatorWallet.balance || 0) + finalPayoutAmount;
-        creatorWallet.totalEarned = (creatorWallet.totalEarned || 0) + finalPayoutAmount;
-        await creatorWallet.save({ session });
-
-        const payoutTx = new Transaction({
-          userId: creatorUserId,
-          amount: finalPayoutAmount,
-          type: 'credit',
-          status: 'completed',
-          description: `Payout released upon brand approval for Deal #${deal._id}`,
-          relatedDealId: deal._id
-        });
-        await payoutTx.save({ session });
-      }
-
-      if (brandUserId) {
-        let brandWallet = await Wallet.findOne({ userId: brandUserId }).session(session);
-        if (brandWallet) {
-          brandWallet.fundsSecured = Math.max(0, (brandWallet.fundsSecured || 0) - deal.budget);
-          await brandWallet.save({ session });
-
-          const releaseTx = new Transaction({
-            userId: brandUserId,
-            amount: deal.budget,
-            type: 'funds_secured_release',
-            status: 'completed',
-            description: `Funds-secured released to Creator for Deal #${deal._id}`,
-            relatedDealId: deal._id
-          });
-          await releaseTx.save({ session });
-        }
+      if (requiresReturn) {
+        deal.status = 'awaiting_return_dispatch';
+      } else if (isWatermarked && !deal.deliverables?.cleanMasterUrl) {
+        deal.status = 'awaiting_clean_master';
+      } else {
+        await releaseDealFundsHelper(deal, session, creatorUserId, brandUserId);
       }
     } else if (action === 'reject') {
       deal.status = 'revision_requested';
+      deal.autoReleaseAt = null;
     } else {
       await session.abortTransaction();
       session.endSession();
@@ -431,22 +514,53 @@ const reviewContent = async (req, res) => {
       const bUserId = brandUserId || (await getBrandUserId(deal.brandId, deal));
 
       if (action === 'approve') {
+        const requiresReturn = Boolean(deal.shippingDetails?.requiresReturn);
+        const isWatermarked = Boolean(deal.deliverables?.isWatermarked);
+
+        if (requiresReturn) {
+          if (cUserId) {
+            await Notification.create({
+              userId: cUserId,
+              message: `Draft approved for "${dealTitle}"! Please ship the physical product back to the brand to release your escrow payment.`
+            });
+          }
+          if (bUserId) {
+            await Notification.create({
+              userId: bUserId,
+              message: `You approved the video draft for "${dealTitle}". Waiting for creator to dispatch product return.`
+            });
+          }
+        } else if (isWatermarked && !deal.deliverables?.cleanMasterUrl) {
+          if (cUserId) {
+            await Notification.create({
+              userId: cUserId,
+              message: `Draft approved for "${dealTitle}"! Please submit the unwatermarked final master link to complete the deal and claim your coins.`
+            });
+          }
+          if (bUserId) {
+            await Notification.create({
+              userId: bUserId,
+              message: `You approved the preview for "${dealTitle}". Creator has been prompted to upload the clean master file.`
+            });
+          }
+        } else {
+          if (cUserId) {
+            await Notification.create({
+              userId: cUserId,
+              message: `Congratulations! Deliverables for deal "${dealTitle}" were approved and 🪙${deal.budget.toLocaleString()} Coins have been credited to your wallet!`
+            });
+          }
+          if (bUserId) {
+            await Notification.create({
+              userId: bUserId,
+              message: `You approved deliverables for deal "${dealTitle}". 🪙${deal.budget.toLocaleString()} released to creator.`
+            });
+          }
+        }
+      } else if (action === 'reject') {
         if (cUserId) {
           await Notification.create({
             userId: cUserId,
-            message: `Congratulations! Deliverables for deal "${dealTitle}" were approved and 🪙${deal.budget.toLocaleString()} Coins have been credited to your wallet!`
-          });
-        }
-        if (bUserId) {
-          await Notification.create({
-            userId: bUserId,
-            message: `You approved deliverables for deal "${dealTitle}". 🪙${deal.budget.toLocaleString()} released to creator.`
-          });
-        }
-      } else if (action === 'reject') {
-        if (creatorUserId) {
-          await Notification.create({
-            userId: creatorUserId,
             message: `Revisions requested for deal "${dealTitle}". Please check requirements and re-submit.`
           });
         }
@@ -466,35 +580,460 @@ const reviewContent = async (req, res) => {
   }
 };
 
+// 1. Creator confirms shipping address
+const confirmShippingAddress = async (req, res) => {
+  const { id } = req.params;
+  const { street, city, state, zip, country } = req.body;
+  try {
+    const deal = await Deal.findById(id);
+    if (!deal) return res.status(404).json({ message: 'Deal not found' });
+    if (deal.status !== 'awaiting_address') {
+      return res.status(400).json({ message: 'Address confirmation is not pending for this deal.' });
+    }
+
+    if (!street || !city || !state || !zip) {
+      return res.status(400).json({ message: 'Please provide full address details (street, city, state, zip).' });
+    }
+
+    if (!deal.shippingDetails) deal.shippingDetails = {};
+    deal.shippingDetails.deliveryAddress = {
+      street,
+      city,
+      state,
+      zip,
+      country: country || 'India',
+      confirmedAt: new Date()
+    };
+    deal.status = 'awaiting_shipment';
+    await deal.save();
+
+    // Optionally update CreatorProfile default shippingAddress if empty
+    try {
+      if (deal.creatorId) {
+        const creatorProf = await CreatorProfile.findById(deal.creatorId);
+        if (creatorProf && (!creatorProf.shippingAddress || !creatorProf.shippingAddress.street)) {
+          creatorProf.shippingAddress = { street, city, state, zip, country: country || 'India' };
+          await creatorProf.save();
+        }
+      }
+    } catch (e) {
+      console.error("Auto-sync shipping address error:", e.message);
+    }
+
+    // Notify brand that creator confirmed address
+    try {
+      const brandUserId = await getBrandUserId(deal.brandId, deal);
+      if (brandUserId) {
+        const dealTitle = await getDealTitle(deal);
+        await Notification.create({
+          userId: brandUserId,
+          message: `Creator confirmed delivery address for "${dealTitle}". Please dispatch the product and enter tracking details.`
+        });
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Shipping address confirmed. Waiting for brand to dispatch product.', deal });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 2. Brand dispatches physical product
+const dispatchProduct = async (req, res) => {
+  const { id } = req.params;
+  const { courierName, trackingNumber, trackingUrl } = req.body;
+  try {
+    const deal = await Deal.findById(id);
+    if (!deal) return res.status(404).json({ message: 'Deal not found' });
+    if (deal.status !== 'awaiting_shipment') {
+      return res.status(400).json({ message: 'Product cannot be dispatched at this stage.' });
+    }
+
+    if (!courierName || !trackingNumber) {
+      return res.status(400).json({ message: 'Please provide courier partner name and tracking number / AWB.' });
+    }
+
+    if (!deal.shippingDetails) deal.shippingDetails = {};
+    deal.shippingDetails.forwardShipment = {
+      courierName,
+      trackingNumber,
+      trackingUrl: trackingUrl || '',
+      shippedAt: new Date()
+    };
+    deal.status = 'product_in_transit';
+    await deal.save();
+
+    // Notify creator that product was shipped
+    try {
+      const creatorUserId = await getCreatorUserId(deal.creatorId, deal);
+      if (creatorUserId) {
+        const dealTitle = await getDealTitle(deal);
+        await Notification.create({
+          userId: creatorUserId,
+          message: `📦 Product dispatched via ${courierName} (AWB: ${trackingNumber}) for "${dealTitle}". Deal clock will start when you confirm receipt!`
+        });
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Product marked as dispatched.', deal });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 3. Creator confirms product received
+const confirmProductReceived = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const deal = await Deal.findById(id);
+    if (!deal) return res.status(404).json({ message: 'Deal not found' });
+    if (deal.status !== 'product_in_transit') {
+      return res.status(400).json({ message: 'Product is not currently in transit.' });
+    }
+
+    if (!deal.shippingDetails) deal.shippingDetails = {};
+    if (!deal.shippingDetails.forwardShipment) deal.shippingDetails.forwardShipment = {};
+    deal.shippingDetails.forwardShipment.receivedAt = new Date();
+    
+    // Now start the deal timer!
+    deal.status = 'in_progress';
+    const shootDays = 5; // default 5 days
+    deal.deadline = new Date(Date.now() + shootDays * 24 * 60 * 60 * 1000);
+    await deal.save();
+
+    // Notify brand that creator received the product
+    try {
+      const brandUserId = await getBrandUserId(deal.brandId, deal);
+      if (brandUserId) {
+        const dealTitle = await getDealTitle(deal);
+        await Notification.create({
+          userId: brandUserId,
+          message: `Creator confirmed receipt of product for "${dealTitle}". The production timer is now active!`
+        });
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Product received confirmed! Production countdown is now active.', deal });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 4. Creator dispatches product return
+const dispatchReturn = async (req, res) => {
+  const { id } = req.params;
+  const { courierName, trackingNumber, trackingUrl } = req.body;
+  try {
+    const deal = await Deal.findById(id);
+    if (!deal) return res.status(404).json({ message: 'Deal not found' });
+    if (deal.status !== 'awaiting_return_dispatch') {
+      return res.status(400).json({ message: 'Return dispatch is not pending for this deal.' });
+    }
+
+    if (!courierName || !trackingNumber) {
+      return res.status(400).json({ message: 'Please provide return courier partner and tracking AWB.' });
+    }
+
+    if (!deal.shippingDetails) deal.shippingDetails = {};
+    if (!deal.shippingDetails.returnShipment) deal.shippingDetails.returnShipment = {};
+    deal.shippingDetails.returnShipment.courierName = courierName;
+    deal.shippingDetails.returnShipment.trackingNumber = trackingNumber;
+    deal.shippingDetails.returnShipment.trackingUrl = trackingUrl || '';
+    deal.shippingDetails.returnShipment.shippedAt = new Date();
+
+    deal.status = 'return_in_transit';
+    // 10-day auto-release timer
+    deal.autoReleaseAt = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
+    await deal.save();
+
+    // Notify brand that return is in transit
+    try {
+      const brandUserId = await getBrandUserId(deal.brandId, deal);
+      if (brandUserId) {
+        const dealTitle = await getDealTitle(deal);
+        await Notification.create({
+          userId: brandUserId,
+          message: `📦 Return parcel dispatched by creator via ${courierName} (AWB: ${trackingNumber}) for "${dealTitle}". Please confirm receipt within 10 days.`
+        });
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Return shipment dispatched. Brand has 10 days to confirm receipt.', deal });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 5. Brand confirms return received
+const confirmReturnReceived = async (req, res) => {
+  const { id } = req.params;
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const deal = await Deal.findById(id).session(session);
+    if (!deal) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(404).json({ message: 'Deal not found' });
+    }
+    if (deal.status !== 'return_in_transit') {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({ message: 'Return is not currently in transit.' });
+    }
+
+    if (!deal.shippingDetails) deal.shippingDetails = {};
+    if (!deal.shippingDetails.returnShipment) deal.shippingDetails.returnShipment = {};
+    deal.shippingDetails.returnShipment.receivedAt = new Date();
+    deal.autoReleaseAt = null;
+
+    const { creatorUserId, brandUserId } = await resolveDealParticipants(deal, session);
+    const isWatermarked = Boolean(deal.deliverables?.isWatermarked);
+
+    if (isWatermarked && !deal.deliverables?.cleanMasterUrl) {
+      deal.status = 'awaiting_clean_master';
+    } else {
+      await releaseDealFundsHelper(deal, session, creatorUserId, brandUserId);
+    }
+
+    await deal.save({ session });
+    await session.commitTransaction();
+    session.endSession();
+
+    // Notify creator
+    try {
+      const dealTitle = await getDealTitle(deal);
+      const cUserId = creatorUserId || (await getCreatorUserId(deal.creatorId, deal));
+      if (cUserId) {
+        if (deal.status === 'awaiting_clean_master') {
+          await Notification.create({
+            userId: cUserId,
+            message: `Brand confirmed return receipt for "${dealTitle}". Please upload your final clean unwatermarked master file to release funds!`
+          });
+        } else {
+          await Notification.create({
+            userId: cUserId,
+            message: `Brand confirmed return receipt for "${dealTitle}". 🪙${deal.budget.toLocaleString()} released to your wallet!`
+          });
+        }
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Return receipt confirmed.', deal });
+  } catch (error) {
+    if (session.inTransaction()) await session.abortTransaction();
+    session.endSession();
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 6. Creator submits clean unwatermarked master file
+const submitCleanMaster = async (req, res) => {
+  const { id } = req.params;
+  const { cleanMasterUrl } = req.body;
+
+  if (!cleanMasterUrl) {
+    return res.status(400).json({ message: 'Please provide the link to the unwatermarked clean master deliverable.' });
+  }
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const deal = await Deal.findById(id).session(session);
+    if (!deal) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(404).json({ message: 'Deal not found' });
+    }
+    if (deal.status !== 'awaiting_clean_master') {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({ message: 'Deal is not waiting for final clean master.' });
+    }
+
+    if (!deal.deliverables) deal.deliverables = {};
+    deal.deliverables.cleanMasterUrl = cleanMasterUrl;
+    deal.deliverables.masterDeliveredAt = new Date();
+    deal.contentUrl = cleanMasterUrl; // Sync for backwards compatibility
+
+    const { creatorUserId, brandUserId } = await resolveDealParticipants(deal, session);
+    await releaseDealFundsHelper(deal, session, creatorUserId, brandUserId);
+
+    await deal.save({ session });
+    await session.commitTransaction();
+    session.endSession();
+
+    // Notifications
+    try {
+      const dealTitle = await getDealTitle(deal);
+      const cUserId = creatorUserId || (await getCreatorUserId(deal.creatorId, deal));
+      const bUserId = brandUserId || (await getBrandUserId(deal.brandId, deal));
+
+      if (cUserId) {
+        await Notification.create({
+          userId: cUserId,
+          message: `Clean master delivered for "${dealTitle}"! 🪙${deal.budget.toLocaleString()} released to your wallet.`
+        });
+      }
+      if (bUserId) {
+        await Notification.create({
+          userId: bUserId,
+          message: `Creator delivered the clean unwatermarked master file for "${dealTitle}". Deal is completed!`
+        });
+      }
+    } catch (notifErr) {
+      console.error("Notification Error:", notifErr.message);
+    }
+
+    res.json({ message: 'Clean master delivered and funds released.', deal });
+  } catch (error) {
+    if (session.inTransaction()) await session.abortTransaction();
+    session.endSession();
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// 7. Universal 10-Day Auto-Release Sweeper
+const checkAutoReleaseDeals = async () => {
+  try {
+    const now = new Date();
+    const expiredDeals = await Deal.find({
+      autoReleaseAt: { $lte: now },
+      status: { $in: ['in_review', 'return_in_transit'] }
+    });
+
+    for (const deal of expiredDeals) {
+      const session = await mongoose.startSession();
+      session.startTransaction();
+      try {
+        const { creatorUserId, brandUserId } = await resolveDealParticipants(deal, session);
+        const dealTitle = await getDealTitle(deal);
+
+        if (deal.status === 'in_review') {
+          // 10-day auto-approval of deliverables
+          if (!deal.deliverables) deal.deliverables = {};
+          deal.deliverables.approvedAt = new Date();
+          deal.autoReleaseAt = null;
+
+          const requiresReturn = Boolean(deal.shippingDetails?.requiresReturn);
+          const isWatermarked = Boolean(deal.deliverables?.isWatermarked);
+
+          if (requiresReturn) {
+            deal.status = 'awaiting_return_dispatch';
+          } else if (isWatermarked && !deal.deliverables?.cleanMasterUrl) {
+            deal.status = 'awaiting_clean_master';
+          } else {
+            await releaseDealFundsHelper(deal, session, creatorUserId, brandUserId);
+          }
+
+          await deal.save({ session });
+          await session.commitTransaction();
+          session.endSession();
+
+          if (creatorUserId) {
+            await Notification.create({
+              userId: creatorUserId,
+              message: `⚡ 10-Day Auto-Approval: Deliverables for "${dealTitle}" were automatically approved due to brand inactivity.`
+            });
+          }
+        } else if (deal.status === 'return_in_transit') {
+          // 10-day auto-release of return parcel
+          if (!deal.shippingDetails) deal.shippingDetails = {};
+          if (!deal.shippingDetails.returnShipment) deal.shippingDetails.returnShipment = {};
+          deal.shippingDetails.returnShipment.receivedAt = new Date();
+          deal.autoReleaseAt = null;
+
+          const isWatermarked = Boolean(deal.deliverables?.isWatermarked);
+          if (isWatermarked && !deal.deliverables?.cleanMasterUrl) {
+            deal.status = 'awaiting_clean_master';
+          } else {
+            await releaseDealFundsHelper(deal, session, creatorUserId, brandUserId);
+          }
+
+          await deal.save({ session });
+          await session.commitTransaction();
+          session.endSession();
+
+          if (creatorUserId) {
+            await Notification.create({
+              userId: creatorUserId,
+              message: `⚡ 10-Day Auto-Release: Return for "${dealTitle}" was automatically confirmed and payment released.`
+            });
+          }
+        }
+      } catch (dealErr) {
+        if (session.inTransaction()) await session.abortTransaction();
+        session.endSession();
+        console.error(`Auto-release error on deal ${deal._id}:`, dealErr.message);
+      }
+    }
+  } catch (err) {
+    console.error("checkAutoReleaseDeals error:", err.message);
+  }
+};
+
 const getUserDeals = async (req, res) => {
   try {
-    let queryConditions = [];
+    const queryConditions = [];
 
     if (req.user.role === 'creator') {
-      const creatorProfile = await CreatorProfile.findOne({ userId: req.user.id }).select('_id').lean();
+      // Run profile lookup and direct userId applications in parallel
+      const [creatorProfile, directApplications] = await Promise.all([
+        CreatorProfile.findOne({ userId: req.user.id }).select('_id').lean(),
+        Application.find({ creatorId: req.user.id }).select('_id').lean()
+      ]);
+
       const possibleCreatorIds = [req.user.id];
+      const applicationIdSet = new Set(directApplications.map(a => String(a._id)));
+
       if (creatorProfile) {
         possibleCreatorIds.push(creatorProfile._id);
+        if (String(creatorProfile._id) !== String(req.user.id)) {
+          const profileApplications = await Application.find({ creatorId: creatorProfile._id }).select('_id').lean();
+          profileApplications.forEach(a => applicationIdSet.add(String(a._id)));
+        }
       }
+
       queryConditions.push({ creatorId: { $in: possibleCreatorIds } });
-      const applications = await Application.find({ creatorId: { $in: possibleCreatorIds } }).select('_id').lean();
-      const applicationIds = applications.map(a => a._id);
-      if (applicationIds.length > 0) {
-        queryConditions.push({ applicationId: { $in: applicationIds } });
+      if (applicationIdSet.size > 0) {
+        queryConditions.push({ applicationId: { $in: Array.from(applicationIdSet) } });
       }
     } else {
-      const brandProfiles = await BrandProfile.find({ userId: req.user.id }).select('_id').lean();
+      // Run brand profile lookup and direct userId campaigns in parallel
+      const [brandProfiles, directCampaigns] = await Promise.all([
+        BrandProfile.find({ userId: req.user.id }).select('_id').lean(),
+        Campaign.find({ brandId: req.user.id }).select('_id').lean()
+      ]);
+
       const brandProfileIds = brandProfiles.map(b => b._id);
       const possibleBrandIds = [...brandProfileIds, req.user.id];
-
       queryConditions.push({ brandId: { $in: possibleBrandIds } });
 
-      const campaigns = await Campaign.find({ brandId: { $in: possibleBrandIds } }).select('_id').lean();
-      const campaignIds = campaigns.map(c => c._id);
-      const applications = await Application.find({ campaignId: { $in: campaignIds } }).select('_id').lean();
-      const applicationIds = applications.map(a => a._id);
-      if (applicationIds.length > 0) {
-        queryConditions.push({ applicationId: { $in: applicationIds } });
+      const campaignIdSet = new Set(directCampaigns.map(c => String(c._id)));
+      if (brandProfileIds.length > 0) {
+        const profileCampaigns = await Campaign.find({ brandId: { $in: brandProfileIds } }).select('_id').lean();
+        profileCampaigns.forEach(c => campaignIdSet.add(String(c._id)));
+      }
+
+      const campaignIds = Array.from(campaignIdSet);
+      if (campaignIds.length > 0) {
+        const applications = await Application.find({ campaignId: { $in: campaignIds } }).select('_id').lean();
+        const applicationIds = applications.map(a => a._id);
+        if (applicationIds.length > 0) {
+          queryConditions.push({ applicationId: { $in: applicationIds } });
+        }
       }
     }
 
@@ -506,13 +1045,13 @@ const getUserDeals = async (req, res) => {
         path: 'applicationId',
         select: 'campaignId creatorId status message',
         populate: [
-          { path: 'campaignId', select: 'title budget requirements niche brandId' },
+          { path: 'campaignId', select: 'title budget requirements requirementsLink niche brandId' },
           { path: 'creatorId', select: 'name profilePicture userId', populate: { path: 'userId', select: 'name email profilePicture' } }
         ]
       })
       .populate({
         path: 'creatorId',
-        select: 'name profilePicture userId packages niche',
+        select: 'name profilePicture userId niche',
         populate: { path: 'userId', select: 'name email profilePicture' }
       })
       .populate({
@@ -914,25 +1453,31 @@ const editDealDetails = async (req, res) => {
     const updatedDeal = await Deal.findById(deal._id)
       .populate({
         path: 'applicationId',
+        select: 'campaignId creatorId status message',
         populate: [
-          { path: 'campaignId', populate: { path: 'brandId' } },
-          { path: 'creatorId', populate: { path: 'userId', select: 'name email profilePicture' } }
+          { path: 'campaignId', select: 'title budget requirements requirementsLink niche brandId', populate: { path: 'brandId', select: 'businessName logo userId industry location' } },
+          { path: 'creatorId', select: 'name profilePicture userId', populate: { path: 'userId', select: 'name email profilePicture' } }
         ]
       })
       .populate({
         path: 'creatorId',
+        select: 'name profilePicture userId niche',
         populate: { path: 'userId', select: 'name email profilePicture' }
       })
       .populate({
         path: 'brandId',
+        select: 'businessName logo userId industry location',
         populate: { path: 'userId', select: 'name email profilePicture' }
-      });
+      })
+      .lean();
 
     // Notify other party
     try {
-      const dealTitle = await getDealTitle(deal);
-      const creatorUserId = await getCreatorUserId(deal.creatorId, deal);
-      const brandUserId = await getBrandUserId(deal.brandId, deal);
+      const [dealTitle, creatorUserId, brandUserId] = await Promise.all([
+        getDealTitle(deal),
+        getCreatorUserId(deal.creatorId, deal),
+        getBrandUserId(deal.brandId, deal)
+      ]);
       const recipientId = req.user.id.toString() === creatorUserId?.toString() ? brandUserId : creatorUserId;
       if (recipientId) {
         await Notification.create({
@@ -963,5 +1508,12 @@ module.exports = {
   pauseDeal,
   resumeDeal,
   cancelDeal,
-  editDealDetails
+  editDealDetails,
+  confirmShippingAddress,
+  dispatchProduct,
+  confirmProductReceived,
+  dispatchReturn,
+  confirmReturnReceived,
+  submitCleanMaster,
+  checkAutoReleaseDeals
 };

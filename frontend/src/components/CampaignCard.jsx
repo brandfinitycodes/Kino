@@ -102,7 +102,7 @@ const CampaignCard = ({ campaign }) => {
         />
 
         {/* Brand Logo Float with Error Fallback */}
-        <div className="absolute top-4 right-4 w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl overflow-hidden z-10">
+        <div className="absolute top-4 right-4 w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-xl overflow-hidden z-10">
           {campaign.brandId?.logo && !logoError ? (
             <img
               loading="lazy"
@@ -119,12 +119,12 @@ const CampaignCard = ({ campaign }) => {
         {/* Authentic Status Badge */}
         <div className="absolute top-16 left-4 z-10 flex flex-col gap-2 pointer-events-none">
           {isNew && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-emerald-500/20 backdrop-blur-md border border-emerald-500/30 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
               <Clock size={12} className="text-emerald-400" /> Just Added
             </span>
           )}
           {campaign.status === 'active' && !isNew && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-indigo-500/20 backdrop-blur-md border border-indigo-500/30 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-indigo-500/20 border border-indigo-500/30 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
               <Zap size={12} className="text-indigo-300" /> Active
             </span>
           )}
@@ -198,7 +198,7 @@ const CampaignCard = ({ campaign }) => {
             setShowPitch(false);
           }}
         >
-          <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
+          <div className="absolute inset-0 bg-gray-900/60"></div>
           <div
             className="relative w-full max-w-md bg-white rounded-[32px] p-6 sm:p-8 shadow-2xl animate-reveal-up border border-gray-100"
             onClick={(e) => e.stopPropagation()}

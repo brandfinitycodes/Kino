@@ -178,7 +178,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
   return (
     <motion.div id="profile-dashboard-content" {...ANIMATION_VARIANTS} className="flex flex-col relative z-10 pb-24 gap-8">
       {/* Mobile-only Creator Profile Summary Card */}
-      <div className="md:hidden bg-white/80 backdrop-blur-xl p-6 rounded-[32px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.03)] flex flex-col items-center text-center relative overflow-hidden group">
+      <div className="md:hidden bg-white/95 p-6 rounded-[32px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.03)] flex flex-col items-center text-center relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400/10 to-rose-400/10 rounded-full blur-2xl pointer-events-none"></div>
         <div className="relative mb-4">
           <div className="w-20 h-20 rounded-full border-[3px] border-white shadow-md overflow-hidden bg-gray-50 flex items-center justify-center">
@@ -237,7 +237,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
           { title: 'Active Deals', value: activeDeals.length, icon: <Briefcase size={18} strokeWidth={2.5} />, bottomLabel: 'This month', progress: 60, grad: 'from-blue-400 to-indigo-500', bgText: 'text-blue-500', shadow: 'shadow-blue-500/20', onClick: () => setActiveTab('deals') },
           { title: 'Applications', value: applications.length, icon: <Check size={18} strokeWidth={2.5} />, bottomLabel: 'Conversion rate', progress: 30, grad: 'from-pink-400 to-rose-500', bgText: 'text-pink-500', shadow: 'shadow-pink-500/20', onClick: () => setActiveTab('applications') }
         ].map((card, i) => (
-          <motion.div key={i} onClick={card.onClick} variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-[32px] p-4 sm:p-6 lg:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.03)] border border-white flex flex-col hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500 overflow-hidden relative group cursor-pointer">
+          <motion.div key={i} onClick={card.onClick} variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="bg-white/95 rounded-2xl sm:rounded-[32px] p-4 sm:p-6 lg:p-8 shadow-[0_10px_40px_rgba(0,0,0,0.03)] border border-white flex flex-col hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] transition-all duration-500 overflow-hidden relative group cursor-pointer">
             <div className={`absolute -right-6 -bottom-6 opacity-[0.03] ${card.bgText} transform group-hover:scale-125 group-hover:-rotate-12 transition-all duration-700`}>
               {card.icon}
             </div>
@@ -277,7 +277,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
       {/* ROW 2 (BELOW MATRIX CARDS): High-Level Analytics & Donut */}
       <div className="flex flex-col lg:flex-row gap-8 mb-6">
         {/* Left: Earnings Area Chart */}
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="flex-1 bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 shadow-[0_15px_50px_rgba(0,0,0,0.04)] border border-white flex flex-col justify-between relative overflow-hidden group">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="flex-1 bg-white/95 rounded-[40px] p-8 sm:p-10 shadow-[0_15px_50px_rgba(0,0,0,0.04)] border border-white flex flex-col justify-between relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-orange-200/40 to-rose-200/40 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 group-hover:scale-110 transition-transform duration-1000 pointer-events-none"></div>
 
           <div className="flex flex-col sm:flex-row justify-between items-start mb-10 relative z-10 gap-6">
@@ -324,7 +324,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
 
           <div className="relative w-full h-64 mt-auto z-10 pt-4 pb-6 pl-12 pr-4 flex bg-white/40 rounded-[32px] border border-white">
             {chartData.every(d => d.earnings === 0) && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-white/10 backdrop-blur-[3px] text-center rounded-[32px]">
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-white/10 text-center rounded-[32px]">
                 <p className="text-xs font-black text-gray-400 uppercase tracking-widest">No Earnings Analytics Available</p>
                 <p className="text-[10px] text-gray-400 font-semibold mt-1 max-w-xs">Apply to campaigns and start partnerships to populate this chart.</p>
               </div>
@@ -397,7 +397,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
         </motion.div>
 
         {/* Right: Applications Success Donut */}
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-[400px] bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 shadow-[0_15px_50px_rgba(0,0,0,0.04)] border border-white flex flex-col items-center justify-between relative overflow-hidden group hover:shadow-[0_20px_60px_rgba(0,0,0,0.06)] transition-all duration-500">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-[400px] bg-white/95 rounded-[40px] p-8 sm:p-10 shadow-[0_15px_50px_rgba(0,0,0,0.04)] border border-white flex flex-col items-center justify-between relative overflow-hidden group hover:shadow-[0_20px_60px_rgba(0,0,0,0.06)] transition-all duration-500">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-100/50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity pointer-events-none z-0"></div>
 
           <div className="w-full flex justify-between items-center mb-8 relative z-10">
@@ -408,7 +408,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
           </div>
 
           <div className="relative w-64 h-64 mb-8 group-hover:scale-105 transition-transform duration-700 z-10">
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm rounded-full m-8 border border-white shadow-sm">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-full m-8 border border-white shadow-sm">
               <span className="text-6xl font-display font-black text-gray-900 tracking-tighter bg-clip-text text-transparent bg-gradient-to-br from-blue-500 to-indigo-600">{acceptedApps}</span>
               <span className="text-[11px] font-black text-gray-500 uppercase tracking-widest mt-1">Accepted</span>
             </div>
@@ -444,7 +444,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
 
       {/* ROW 3: Audience Insights & Timeline */}
       <div className="flex flex-col lg:flex-row gap-8">
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-2/3 bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] flex flex-col relative overflow-hidden group">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-2/3 bg-white/95 rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] flex flex-col relative overflow-hidden group">
           <div className="flex justify-between items-center mb-10 relative z-10">
             <div>
               <h3 className="font-display font-black text-gray-900 text-3xl tracking-tight">Audience Demographics</h3>
@@ -467,7 +467,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
                   <circle cx="50" cy="50" r="40" fill="transparent" stroke="url(#pink-grad)" strokeWidth="14" strokeDasharray="251.2" strokeDashoffset={251.2 - ((profile.instagramProfile?.audienceGenders?.female || 58) / 100 * 251.2)} strokeLinecap="round" />
                   <circle cx="50" cy="50" r="40" fill="transparent" stroke="url(#blue-grad)" strokeWidth="14" strokeDasharray="251.2" strokeDashoffset={251.2 - ((profile.instagramProfile?.audienceGenders?.male || 38) / 100 * 251.2)} transform={`rotate(${3.6 * (profile.instagramProfile?.audienceGenders?.female || 58)} 50 50)`} strokeLinecap="round" />
                 </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm rounded-full m-4 shadow-sm border border-white">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-full m-4 shadow-sm border border-white">
                   <span className="font-display font-black text-3xl text-gray-900 tracking-tighter">100%</span>
                   <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">Total</span>
                 </div>
@@ -506,7 +506,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
           </div>
 
           {!profile.instagramProfile?.connected && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-8 bg-white/20 backdrop-blur-[6px] text-center">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-8 bg-white/20 text-center">
               <div className="w-16 h-16 bg-gradient-to-tr from-pink-500 to-rose-500 rounded-3xl flex items-center justify-center text-white shadow-lg mb-4">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -528,7 +528,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
           )}
         </motion.div>
 
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-1/3 bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-1/3 bg-white/95 rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none group-hover:scale-125 transition-transform duration-1000"></div>
 
           <div className="flex justify-between items-center mb-10 relative z-10">
@@ -549,7 +549,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
       {/* ROW 4: Verified Deliverables & Activity */}
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Left: Verified Deliverables & Work in Numbers (lg:w-2/3) */}
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-2/3 bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group flex flex-col justify-between">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-2/3 bg-white/95 rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group flex flex-col justify-between">
           <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-100/40 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
 
           <div>
@@ -646,7 +646,7 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
         </motion.div>
 
         {/* Right: Activity (lg:w-1/3) */}
-        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-1/3 bg-white/80 backdrop-blur-xl rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group">
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="lg:w-1/3 bg-white/95 rounded-[40px] p-8 sm:p-10 border border-white shadow-[0_15px_50px_rgba(0,0,0,0.04)] relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-64 h-64 bg-orange-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none group-hover:scale-125 transition-transform duration-1000"></div>
 
           <div className="flex justify-between items-center mb-10 relative z-10">
@@ -689,4 +689,4 @@ const CreatorProfile = ({ profile, deals = [], campaigns = [], applications = []
   );
 };
 
-export default CreatorProfile;
+export default React.memo(CreatorProfile);

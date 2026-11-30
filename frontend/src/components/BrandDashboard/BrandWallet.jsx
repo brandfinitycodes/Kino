@@ -33,7 +33,7 @@ const BrandWallet = (props) => {
                 <h3 className="text-white/80 font-black text-[11px] uppercase tracking-[0.2em] flex items-center gap-2">
                   <Wallet size={14} /> Available Balance
                 </h3>
-                {/* <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white backdrop-blur-sm cursor-pointer hover:bg-white/30 transition-colors">
+                {/* <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white cursor-pointer hover:bg-white/30 transition-colors">
                   <Info size={12} />
                 </div> */}
               </div>
@@ -45,7 +45,7 @@ const BrandWallet = (props) => {
                 <button onClick={() => setShowBuyCoins(true)} className="flex-1 bg-white text-[#EA580C] font-black uppercase text-[12px] tracking-widest py-3.5 rounded-[12px] hover:bg-gray-50 transition-colors shadow-lg">
                   Add Funds
                 </button>
-                {/* <button className="w-12 h-12 flex items-center justify-center bg-white/10 border border-white/20 text-white rounded-[12px] hover:bg-white/20 transition-colors backdrop-blur-md">
+                {/* <button className="w-12 h-12 flex items-center justify-center bg-white/10 border border-white/20 text-white rounded-[12px] hover:bg-white/20 transition-colors">
                   <ExternalLink size={16} />
                 </button> */}
               </div>
@@ -189,4 +189,4 @@ const BrandWallet = (props) => {
   );
 };
 
-export default BrandWallet;
+export default React.memo(BrandWallet);

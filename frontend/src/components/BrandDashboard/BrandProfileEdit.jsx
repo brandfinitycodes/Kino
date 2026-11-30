@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from '../../utils/axios';
 import { useAuth } from '../../context/AuthContext';
+import { countWords, enforceWordLimit } from '../../utils/wordLimit';
+import ForgotPasswordModal from '../ForgotPasswordModal';
 import { 
   Edit3, X, Building, MapPin, Globe, ChevronDown, 
   UploadCloud, Lock, Loader2, Sparkles, ShieldCheck, ShieldAlert, AlertTriangle, Clock, CheckCircle, ArrowRight 
@@ -28,6 +30,40 @@ const BrandProfileEdit = ({ profile, setProfile, showToast, setActiveTab, user: 
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const fileInputRef = useRef(null);
+  const [securityData, setSecurityData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState({ type: '', text: '' });
+  const [showForgotModal, setShowForgotModal] = useState(false);
+
+  const handlePasswordChange = async () => {
+    const { currentPassword, newPassword, confirmPassword } = securityData;
+    setPasswordMsg({ type: '', text: '' });
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordMsg({ type: 'error', text: 'All password fields are required.' });
+      return;
+    }
+    if (newPassword.length < 6) {
+      setPasswordMsg({ type: 'error', text: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMsg({ type: 'error', text: 'New passwords do not match.' });
+      return;
+    }
+
+    try {
+      setPasswordLoading(true);
+      const res = await axios.put('/auth/change-password', { currentPassword, newPassword });
+      setPasswordMsg({ type: 'success', text: res.data?.message || 'Password updated successfully!' });
+      setSecurityData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      if (showToast) showToast('Password updated successfully!', 'success');
+    } catch (err) {
+      setPasswordMsg({ type: 'error', text: err.response?.data?.message || 'Failed to update password.' });
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
 
   // Sync state if profile prop changes
   useEffect(() => {
@@ -293,13 +329,19 @@ const BrandProfileEdit = ({ profile, setProfile, showToast, setActiveTab, user: 
 
         {/* Narrative / Description */}
         <div className="flex flex-col gap-2 mt-2">
-          <label className="text-[12px] font-bold text-gray-800">Brand Narrative & Mission</label>
+          <div className="flex items-center justify-between">
+            <label className="text-[12px] font-bold text-gray-800">Brand Narrative & Mission</label>
+            <span className={`text-[11px] font-semibold ${countWords(formData.description) >= 250 ? 'text-red-600 font-bold' : countWords(formData.description) >= 220 ? 'text-amber-600 font-bold' : 'text-gray-400'}`}>
+              {countWords(formData.description)} / 250 words
+            </span>
+          </div>
           <textarea 
             value={formData.description} 
-            onChange={e => setFormData({ ...formData, description: e.target.value })} 
+            onChange={e => setFormData({ ...formData, description: enforceWordLimit(e.target.value, 250) })} 
             placeholder="Describe your brand identity, mission, target audience, and collaboration guidelines..." 
-            className="w-full bg-white border border-gray-200 rounded-[12px] px-4 py-3 text-[13px] text-gray-900 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100/50 transition-all min-h-[120px] resize-none placeholder:text-gray-400 leading-relaxed" 
+            className="w-full bg-white border border-gray-200 rounded-[12px] px-4 py-3 text-[13px] text-gray-900 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100/50 transition-all min-h-[120px] resize-y placeholder:text-gray-400 leading-relaxed" 
           />
+          <p className="text-[11px] text-gray-400 font-medium">Tip: End a line with ":" for a bold heading or start a line with "-" for bullet points. Max 250 words.</p>
         </div>
 
         {/* Verification & KYC Section */}
@@ -419,6 +461,84 @@ const BrandProfileEdit = ({ profile, setProfile, showToast, setActiveTab, user: 
           </div>
         </div>
 
+        {/* Security & Credentials Section */}
+        <div className="flex flex-col gap-4 mt-4 pt-6 border-t border-gray-100 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-gray-100 text-gray-700 flex items-center justify-center border border-gray-200">
+              <Lock size={16} />
+            </div>
+            <div>
+              <h3 className="text-[14px] font-black text-gray-900 tracking-tight">Security & Credentials</h3>
+              <p className="text-[11px] text-gray-400 font-medium">Update your login password or reset it via Email OTP.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-bold text-gray-700">Current Password</label>
+              <input
+                type="password"
+                value={securityData.currentPassword}
+                onChange={e => setSecurityData({ ...securityData, currentPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full bg-white border border-gray-200 rounded-[12px] px-4 py-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-400 transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-bold text-gray-700">New Password</label>
+              <input
+                type="password"
+                value={securityData.newPassword}
+                onChange={e => setSecurityData({ ...securityData, newPassword: e.target.value })}
+                placeholder="Min 6 characters"
+                className="w-full bg-white border border-gray-200 rounded-[12px] px-4 py-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-400 transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-bold text-gray-700">Confirm New Password</label>
+              <input
+                type="password"
+                value={securityData.confirmPassword}
+                onChange={e => setSecurityData({ ...securityData, confirmPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full bg-white border border-gray-200 rounded-[12px] px-4 py-2.5 text-[13px] text-gray-900 outline-none focus:border-gray-400 transition-all"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              {passwordMsg.text && (
+                <div className={`text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 ${
+                  passwordMsg.type === 'success'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-red-50 text-red-600 border border-red-200'
+                }`}>
+                  {passwordMsg.type === 'success' ? <CheckCircle size={14} /> : <AlertTriangle size={14} />}
+                  <span>{passwordMsg.text}</span>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(true)}
+                className="text-xs font-bold text-[#EA580C] hover:underline cursor-pointer"
+              >
+                Forgot current password? Reset via Email OTP
+              </button>
+              <button
+                type="button"
+                onClick={handlePasswordChange}
+                disabled={passwordLoading}
+                className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-all disabled:opacity-60 cursor-pointer"
+              >
+                {passwordLoading ? 'Updating...' : 'Update Password'}
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Footer Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 mt-4 pt-4 sm:pt-6 sm:border-t sm:border-gray-100">
           <button 
@@ -438,8 +558,20 @@ const BrandProfileEdit = ({ profile, setProfile, showToast, setActiveTab, user: 
           </button>
         </div>
       </form>
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={user?.email || ''}
+        lockEmail={Boolean(user?.email)}
+        onSuccess={(_, msg) => {
+          setSecurityData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+          setPasswordMsg({ type: 'success', text: msg || 'Password reset via Email OTP!' });
+          if (showToast) showToast('Password reset via Email OTP!', 'success');
+        }}
+      />
     </div>
   );
 };
 
-export default BrandProfileEdit;
+export default React.memo(BrandProfileEdit);

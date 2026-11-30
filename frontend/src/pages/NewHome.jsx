@@ -194,6 +194,59 @@ const reelsData = [
   },
 ];
 
+// Lazy-loads and plays reel video only when visible in viewport
+const LazyReelVideo = React.memo(({ reel }) => {
+  const videoRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          el.play().catch(() => { });
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      poster={reel.image}
+      autoPlay={shouldLoad}
+      loop
+      muted
+      playsInline
+      preload={shouldLoad ? "metadata" : "none"}
+      className="w-full h-full object-cover select-none pointer-events-none"
+      onError={(e) => {
+        const fallback = "/Grid_Video.mp4";
+        if (e.currentTarget.src !== window.location.origin + fallback) {
+          e.currentTarget.src = fallback;
+          e.currentTarget.play().catch(() => { });
+        }
+      }}
+    >
+      {shouldLoad && (
+        <>
+          <source src={reel.video} type="video/mp4" />
+          <source src="/Grid_Video.mp4" type="video/mp4" />
+        </>
+      )}
+    </video>
+  );
+});
+
 // 6-Stage Deal Cycle Data (Transformed layout with simple language)
 const dealStages = [
   {
@@ -780,7 +833,6 @@ const NewHome = () => {
             type="video/mp4"
           />
           <source src="/Grid_Video.mp4" type="video/mp4" />
-          <source src="/grid_vedio.mp4" type="video/mp4" />
         </video>
 
         {/* Ambient Dark Overlay for High-Contrast Text Legibility */}
@@ -819,7 +871,7 @@ const NewHome = () => {
               </Link>
               <Link
                 to="/creators"
-                className="px-6 py-3 sm:px-10 sm:py-4 rounded-xl bg-white/10 backdrop-blur-md text-white font-bold text-xs sm:text-sm tracking-widest uppercase hover:bg-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 border border-white/20 active:scale-95"
+                className="px-6 py-3 sm:px-10 sm:py-4 rounded-xl bg-white/10 text-white font-bold text-xs sm:text-sm tracking-widest uppercase hover:bg-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 border border-white/20 active:scale-95"
               >
                 View Creators
               </Link>
@@ -1046,7 +1098,7 @@ const NewHome = () => {
                       {dealStages[activeCycleIndex].tags.map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-slate-800 text-xs sm:text-[13px] font-semibold shadow-sm border border-white/60"
+                          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-[13px] font-semibold shadow-sm border border-white/60"
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-pink-500" />
                           {tag}
@@ -1089,7 +1141,7 @@ const NewHome = () => {
                                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-                                <span className="absolute bottom-1.5 left-1.5 text-[9px] sm:text-[10px] font-semibold text-white/95 px-1.5 py-0.5 rounded bg-black/40 backdrop-blur-sm truncate max-w-[90%]">
+                                <span className="absolute bottom-1.5 left-1.5 text-[9px] sm:text-[10px] font-semibold text-white/95 px-1.5 py-0.5 rounded bg-black/40 truncate max-w-[90%]">
                                   {c.handle}
                                 </span>
                               </div>
@@ -1229,7 +1281,7 @@ const NewHome = () => {
                                 <Play className="w-4 h-4 fill-slate-900 ml-0.5" />
                               </div>
                             </div>
-                            <span className="absolute bottom-2 left-2 text-[9px] font-bold text-white/90 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
+                            <span className="absolute bottom-2 left-2 text-[9px] font-bold text-white/90 bg-black/60 px-2 py-0.5 rounded">
                               9:16 Reel · 0:58s · 1080p
                             </span>
                           </div>
@@ -1576,12 +1628,12 @@ const NewHome = () => {
 
                     {/* Top Badges */}
                     <div className="absolute top-5 left-5 z-20 flex gap-2">
-                      <span className="text-[9px] font-black text-white uppercase tracking-widest bg-white/20 backdrop-blur-md border border-white/10 px-3 py-1 rounded-md">
+                      <span className="text-[9px] font-black text-white uppercase tracking-widest bg-white/20 border border-white/10 px-3 py-1 rounded-md">
                         {campaign.niche || "General"}
                       </span>
                     </div>
                     <div className="absolute top-5 right-5 z-20">
-                      <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 backdrop-blur-md border border-emerald-500/20 px-3 py-1 rounded-md flex items-center gap-1.5">
+                      <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-md flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Active
                       </span>
@@ -1768,25 +1820,7 @@ const NewHome = () => {
                 alt="GrowFox Logo"
                 className="h-8 absolute top-0 right-0 z-10 m-3"
               />
-              <video
-                poster={reel.image}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover select-none pointer-events-none"
-                onError={(e) => {
-                  const fallback = "/Grid_Video.mp4";
-                  if (e.currentTarget.src !== window.location.origin + fallback) {
-                    e.currentTarget.src = fallback;
-                    e.currentTarget.play().catch(() => { });
-                  }
-                }}
-              >
-                <source src={reel.video} type="video/mp4" />
-                <source src="/Grid_Video.mp4" type="video/mp4" />
-                <source src="/grid_vedio.mp4" type="video/mp4" />
-              </video>
+              <LazyReelVideo reel={reel} />
             </div>
           ))}
         </div>
@@ -1912,12 +1946,12 @@ const NewHome = () => {
                         className="w-full h-full object-cover"
                       />
                       {/* Brand Logo Float */}
-                      <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-white/25 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-xs">
+                      <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-white/25 border border-white/30 flex items-center justify-center shadow-xs">
                         <Building2 size={11} className="text-white" />
                       </div>
                       {/* Status Badge */}
                       <div className="absolute top-1.5 left-1.5 z-10">
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/30 backdrop-blur-md border border-emerald-500/40 text-[7px] font-black uppercase tracking-wider text-white shadow-xs">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/30 border border-emerald-500/40 text-[7px] font-black uppercase tracking-wider text-white shadow-xs">
                           <Clock size={7} className="text-emerald-300" /> Active
                         </span>
                       </div>

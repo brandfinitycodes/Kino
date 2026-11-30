@@ -298,7 +298,7 @@ const CreatorGuidelines = () => {
           <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-600/30 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/3" />
           
           <div className="relative z-10 flex flex-col items-center max-w-xl mx-auto">
-            <div className="p-3 bg-white/10 rounded-2xl mb-6 backdrop-blur-md">
+            <div className="p-3 bg-white/10 rounded-2xl mb-6">
               <Award className="text-indigo-400" size={28} />
             </div>
             

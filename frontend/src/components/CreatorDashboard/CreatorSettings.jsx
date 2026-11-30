@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "../../utils/axios";
 import { Link, useNavigate } from "react-router-dom";
+import { countWords, enforceWordLimit } from "../../utils/wordLimit";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   User, Compass, Briefcase, Wallet, Settings, Bell,
@@ -13,6 +14,7 @@ import {
   Calendar, FileSignature, Video, Filter, Loader2
 } from "lucide-react";
 import ChatOverlay from "../ChatOverlay";
+import ForgotPasswordModal from "../ForgotPasswordModal";
 import KycRequiredModal from "../KycRequiredModal";
 import { useAuth } from "../../context/AuthContext";
 
@@ -70,6 +72,7 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
   const [securityData, setSecurityData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState({ type: '', text: '' });
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
   // In-place KYC form state
   const [kycPhone, setKycPhone] = useState('');
@@ -520,12 +523,17 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
 
                   {/* Bio */}
                   <div className="flex flex-col sm:col-span-2">
-                    <label className="text-xs font-bold text-gray-700 mb-2">Professional Biography</label>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-bold text-gray-700">Professional Biography</label>
+                      <span className={`text-[11px] font-semibold ${countWords(formData.bio) >= 250 ? 'text-red-600 font-bold' : countWords(formData.bio) >= 220 ? 'text-amber-600 font-bold' : 'text-gray-400'}`}>
+                        {countWords(formData.bio)} / 250 words
+                      </span>
+                    </div>
                     <textarea
                       rows="4"
                       value={formData.bio || ''}
-                      onChange={e => setFormData({ ...formData, bio: e.target.value })}
-                      className="w-full bg-white border border-gray-200 focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100/50 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none transition-all resize-none placeholder:text-gray-400 leading-relaxed shadow-sm"
+                      onChange={e => setFormData({ ...formData, bio: enforceWordLimit(e.target.value, 250) })}
+                      className="w-full bg-white border border-gray-200 focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100/50 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none transition-all resize-y placeholder:text-gray-400 leading-relaxed shadow-sm"
                       placeholder="Tell brands about your creative journey, style, and what makes your content unique..."
                     />
                   </div>
@@ -661,7 +669,7 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
                                   setFormData({ ...formData, portfolioVideos: formData.portfolioVideos.filter(v => v.fileId !== video.fileId) });
                                 } catch (err) { }
                               }}
-                              className="text-red-400 hover:text-red-300 text-[10px] font-bold text-left transition-colors uppercase tracking-wider flex items-center gap-1.5 bg-white/10 w-fit px-2.5 py-1.5 rounded-lg backdrop-blur-md"
+                              className="text-red-400 hover:text-red-300 text-[10px] font-bold text-left transition-colors uppercase tracking-wider flex items-center gap-1.5 bg-white/10 w-fit px-2.5 py-1.5 rounded-lg"
                             >
                               <Trash2 size={12} /> Delete
                             </button>
@@ -885,14 +893,23 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
                         {passwordMsg.text}
                       </div>
                     ) : <div />}
-                    <button
-                      type="button"
-                      onClick={handlePasswordChange}
-                      disabled={passwordLoading}
-                      className="w-fit bg-gray-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl transition-all shadow-sm hover:shadow active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
-                    >
-                      {passwordLoading ? 'Updating...' : 'Update Password'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setShowForgotModal(true)}
+                        className="text-xs font-bold text-[#EA580C] hover:underline cursor-pointer"
+                      >
+                        Forgot current password? Reset via Email OTP
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handlePasswordChange}
+                        disabled={passwordLoading}
+                        className="w-fit bg-gray-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl transition-all shadow-sm hover:shadow active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
+                      >
+                        {passwordLoading ? 'Updating...' : 'Update Password'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1169,9 +1186,20 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
         onClose={() => setIsKycModalOpen(false)}
         kycStatus={user?.kycStatus}
       />
+
+      <ForgotPasswordModal
+        isOpen={showForgotModal}
+        onClose={() => setShowForgotModal(false)}
+        defaultEmail={user?.email || profile?.userId?.email || ''}
+        lockEmail={Boolean(user?.email || profile?.userId?.email)}
+        onSuccess={(_, msg) => {
+          setSecurityData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+          setPasswordMsg({ type: 'success', text: msg || 'Password reset via Email OTP!' });
+        }}
+      />
     </motion.div>
   );
 };
 
 
-export default CreatorSettings;
+export default React.memo(CreatorSettings);

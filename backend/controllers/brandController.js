@@ -1,7 +1,9 @@
 const BrandProfile = require('../models/BrandProfile');
 const { imagekit } = require('../middleware/uploadMiddleware');
+const { countWords } = require('../utils/wordLimit');
 
 const mongoose = require('mongoose');
+const MAX_BRAND_DESC_WORDS = 250;
 
 const updateProfile = async (req, res) => {
   const { 
@@ -9,6 +11,11 @@ const updateProfile = async (req, res) => {
     operatingFrom, description, logo, website, preferences 
   } = req.body;
   try {
+    if (description !== undefined && countWords(description) > MAX_BRAND_DESC_WORDS) {
+      return res.status(400).json({
+        message: `Brand narrative cannot exceed ${MAX_BRAND_DESC_WORDS} words (currently ${countWords(description)} words).`
+      });
+    }
     const updateData = {
       businessName,
       ownerName,

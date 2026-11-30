@@ -56,14 +56,14 @@ const ProtectedRoute = ({ children, role }) => {
   const { user, loading } = useAuth();
 
   if (loading) return <PageLoader />;
-  if (!user) return <Navigate to="/login" />;
+  if (!user) return <Navigate to="/login" replace />;
 
   if (role) {
     if (role === 'admin') {
       const adminRoles = ['superadmin', 'admin', 'moderator', 'support'];
-      if (!adminRoles.includes(user.role)) return <Navigate to="/" />;
+      if (!adminRoles.includes(user.role)) return <Navigate to="/" replace />;
     } else if (user.role !== role) {
-      return <Navigate to="/" />;
+      return <Navigate to="/" replace />;
     }
   }
 
@@ -73,6 +73,13 @@ const ProtectedRoute = ({ children, role }) => {
 const GuestRoute = ({ children }) => {
   const { user, loading } = useAuth();
   const hasToken = typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));
+  const justRegistered = typeof window !== 'undefined' && sessionStorage.getItem('justRegistered') === 'true';
+
+  React.useEffect(() => {
+    if (user && justRegistered) {
+      sessionStorage.removeItem('justRegistered');
+    }
+  }, [user, justRegistered]);
 
   // If there's no token, they are 100% a guest — do not show loading screen
   if (loading && hasToken) {
@@ -81,13 +88,11 @@ const GuestRoute = ({ children }) => {
 
   if (user) {
     const adminRoles = ['superadmin', 'admin', 'moderator', 'support'];
-    if (adminRoles.includes(user.role)) return <Navigate to="/admin-dashboard" />;
-    const justRegistered = sessionStorage.getItem('justRegistered');
-    if (justRegistered === 'true') {
-      sessionStorage.removeItem('justRegistered');
-      return <Navigate to="/aadhaar-verification" />;
+    if (adminRoles.includes(user.role)) return <Navigate to="/admin-dashboard" replace />;
+    if (justRegistered) {
+      return <Navigate to="/aadhaar-verification" replace />;
     }
-    return <Navigate to={user.role === 'creator' ? '/creator-dashboard' : '/brand-dashboard'} />;
+    return <Navigate to={user.role === 'creator' ? '/creator-dashboard' : '/brand-dashboard'} replace />;
   }
 
   return children;

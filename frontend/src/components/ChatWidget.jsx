@@ -146,7 +146,7 @@ function ChatWidget({ dealId, deal, isCompleted }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 15, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="absolute top-[70px] left-0 sm:left-auto sm:right-0 w-[320px] max-w-[90vw] sm:w-[400px] h-[65vh] sm:h-[450px] bg-surface-container-low border border-outline-variant/10 rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden backdrop-blur-3xl origin-top-left sm:origin-top-right z-[10000]"
+            className="absolute top-[70px] left-0 sm:left-auto sm:right-0 w-[320px] max-w-[90vw] sm:w-[400px] h-[65vh] sm:h-[450px] bg-surface-container-low border border-outline-variant/10 rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden origin-top-left sm:origin-top-right z-[10000]"
           >
             {/* Header */}
             <div className="p-4 sm:p-5 bg-surface-container border-b border-outline-variant/10 flex justify-between items-center shrink-0">
@@ -259,4 +259,4 @@ function ChatWidget({ dealId, deal, isCompleted }) {
   );
 }
 
-export default ChatWidget;
+export default React.memo(ChatWidget);

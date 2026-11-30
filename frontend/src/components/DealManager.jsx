@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { 
   Building2, Clock, ArrowUpRight, ExternalLink, 
   CheckCircle, AlertCircle, Calendar, ListTodo, UserSquare, Activity,
-  Pause, Play, XCircle, Edit3, AlertTriangle, FileText, Sparkles, X, Check
+  Pause, Play, XCircle, Edit3, AlertTriangle, FileText, Sparkles, X, Check,
+  Package, Truck, RotateCcw, ShieldCheck, Copy
 } from 'lucide-react';
 import ChatWidget from './ChatWidget';
 
@@ -15,8 +16,32 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
   const [deal, setDeal] = useState(initialDeal || {});
   const [loading, setLoading] = useState(false);
   const [contentUrl, setContentUrl] = useState(initialDeal?.contentUrl || '');
+  const [cleanMasterUrl, setCleanMasterUrl] = useState(initialDeal?.deliverables?.cleanMasterUrl || '');
   const [brandAssetsUrl, setBrandAssetsUrl] = useState(initialDeal?.brandAssetsUrl || '');
   const [error, setError] = useState('');
+  const [copiedAddress, setCopiedAddress] = useState(false);
+  const [copiedReturnAddress, setCopiedReturnAddress] = useState(false);
+
+  // Physical shipping form states
+  const [addressForm, setAddressForm] = useState({
+    street: initialDeal?.shippingDetails?.deliveryAddress?.street || '',
+    city: initialDeal?.shippingDetails?.deliveryAddress?.city || '',
+    state: initialDeal?.shippingDetails?.deliveryAddress?.state || '',
+    zip: initialDeal?.shippingDetails?.deliveryAddress?.zip || '',
+    country: initialDeal?.shippingDetails?.deliveryAddress?.country || 'India'
+  });
+
+  const [forwardDispatchForm, setForwardDispatchForm] = useState({
+    courierName: initialDeal?.shippingDetails?.forwardShipment?.courierName || '',
+    trackingNumber: initialDeal?.shippingDetails?.forwardShipment?.trackingNumber || '',
+    trackingUrl: initialDeal?.shippingDetails?.forwardShipment?.trackingUrl || ''
+  });
+
+  const [returnDispatchForm, setReturnDispatchForm] = useState({
+    courierName: initialDeal?.shippingDetails?.returnShipment?.courierName || '',
+    trackingNumber: initialDeal?.shippingDetails?.returnShipment?.trackingNumber || '',
+    trackingUrl: initialDeal?.shippingDetails?.returnShipment?.trackingUrl || ''
+  });
   
   // Modals
   const [showDisputeModal, setShowDisputeModal] = useState(false);
@@ -52,13 +77,38 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
       setDeal(initialDeal);
       setBrandAssetsUrl(initialDeal.brandAssetsUrl || '');
       setContentUrl(initialDeal.contentUrl || '');
+      setCleanMasterUrl(initialDeal.deliverables?.cleanMasterUrl || '');
       setEditForm({
         brandAssetsUrl: initialDeal.brandAssetsUrl || '',
         dealNotes: initialDeal.dealNotes || '',
         deadline: initialDeal.deadline ? new Date(initialDeal.deadline).toISOString().split('T')[0] : ''
       });
+
+      if (initialDeal.shippingDetails?.deliveryAddress) {
+        setAddressForm({
+          street: initialDeal.shippingDetails.deliveryAddress.street || '',
+          city: initialDeal.shippingDetails.deliveryAddress.city || '',
+          state: initialDeal.shippingDetails.deliveryAddress.state || '',
+          zip: initialDeal.shippingDetails.deliveryAddress.zip || '',
+          country: initialDeal.shippingDetails.deliveryAddress.country || 'India'
+        });
+      }
+      if (initialDeal.shippingDetails?.forwardShipment) {
+        setForwardDispatchForm({
+          courierName: initialDeal.shippingDetails.forwardShipment.courierName || '',
+          trackingNumber: initialDeal.shippingDetails.forwardShipment.trackingNumber || '',
+          trackingUrl: initialDeal.shippingDetails.forwardShipment.trackingUrl || ''
+        });
+      }
+      if (initialDeal.shippingDetails?.returnShipment) {
+        setReturnDispatchForm({
+          courierName: initialDeal.shippingDetails.returnShipment.courierName || '',
+          trackingNumber: initialDeal.shippingDetails.returnShipment.trackingNumber || '',
+          trackingUrl: initialDeal.shippingDetails.returnShipment.trackingUrl || ''
+        });
+      }
     }
-  }, [initialDeal?._id, initialDeal?.updatedAt, initialDeal?.brandAssetsUrl, initialDeal?.dealNotes, initialDeal?.deadline]);
+  }, [initialDeal?._id, initialDeal?.updatedAt, initialDeal?.brandAssetsUrl, initialDeal?.dealNotes, initialDeal?.deadline, initialDeal?.status]);
 
   // Handle older database entries that might have used hyphens or no budget field
   const normalizedStatus = (deal.status || '').replace('-', '_');
@@ -106,6 +156,12 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
       else if (actionType === 'pause') url += '/pause';
       else if (actionType === 'resume') url += '/resume';
       else if (actionType === 'cancel') url += '/cancel';
+      else if (actionType === 'confirm-shipping-address') url += '/confirm-shipping-address';
+      else if (actionType === 'dispatch-product') url += '/dispatch-product';
+      else if (actionType === 'confirm-product-received') url += '/confirm-product-received';
+      else if (actionType === 'dispatch-return') url += '/dispatch-return';
+      else if (actionType === 'confirm-return-received') url += '/confirm-return-received';
+      else if (actionType === 'submit-clean-master') url += '/submit-clean-master';
       else if (actionType === 'edit-details') {
         url += '/details';
         const res = await axios.put(url, payload);
@@ -147,10 +203,16 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
   const getStatusBadgeColor = (status) => {
     switch (status) {
       case 'pending_payment': return 'bg-yellow-100 text-yellow-900 border-yellow-300';
+      case 'awaiting_address': return 'bg-amber-100 text-amber-900 border-amber-300';
+      case 'awaiting_shipment': return 'bg-indigo-100 text-indigo-900 border-indigo-300';
+      case 'product_in_transit': return 'bg-purple-100 text-purple-900 border-purple-300';
       case 'in_progress': return 'bg-blue-100 text-blue-900 border-blue-300';
       case 'paused': return 'bg-amber-100 text-amber-900 border-amber-400 animate-pulse';
       case 'in_review': return 'bg-purple-100 text-purple-900 border-purple-300';
       case 'revision_requested': return 'bg-orange-100 text-orange-900 border-orange-300';
+      case 'awaiting_return_dispatch': return 'bg-orange-100 text-orange-900 border-orange-300';
+      case 'return_in_transit': return 'bg-purple-100 text-purple-900 border-purple-300';
+      case 'awaiting_clean_master': return 'bg-teal-100 text-teal-900 border-teal-300';
       case 'pending_clearance': return 'bg-teal-100 text-teal-900 border-teal-300';
       case 'completed': return 'bg-emerald-100 text-emerald-900 border-emerald-300';
       case 'disputed': return 'bg-rose-100 text-rose-900 border-rose-300';
@@ -160,14 +222,32 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
   };
 
   const formatStatus = (status) => {
-    return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    switch (status) {
+      case 'awaiting_address': return 'Waiting for Address';
+      case 'awaiting_shipment': return 'Ready to Ship';
+      case 'product_in_transit': return 'In Transit (Timer Paused)';
+      case 'awaiting_return_dispatch': return 'Waiting for Return Dispatch';
+      case 'return_in_transit': return 'Return in Transit';
+      case 'awaiting_clean_master': return 'Upload Clean Master';
+      default:
+        return status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    }
+  };
+
+  const getAutoReleaseCountdown = () => {
+    if (!deal.autoReleaseAt) return null;
+    const diff = new Date(deal.autoReleaseAt) - new Date();
+    if (diff <= 0) return 'Expiring (auto-advancing)';
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    return `${days}d ${hours}h remaining`;
   };
 
   return (
-    <div className="p-6 sm:p-8 rounded-[2.5rem_1rem_2.5rem_1rem] bg-surface-container/15 backdrop-blur-xl border border-outline-variant/10 hover:border-secondary transition-all shadow-2xl group">
+    <div className="p-6 sm:p-8 rounded-[2.5rem_1rem_2.5rem_1rem] bg-surface-container/15 border border-outline-variant/10 hover:border-secondary transition-all shadow-2xl group">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10">
         <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 text-left w-full lg:w-auto">
-          <div className="w-16 h-16 rounded-2xl bg-surface-container/15 backdrop-blur-md flex items-center justify-center text-secondary border border-outline-variant/10 shadow-xl shrink-0 group-hover:scale-105 transition-transform duration-500 overflow-hidden">
+          <div className="w-16 h-16 rounded-2xl bg-surface-container/15 flex items-center justify-center text-secondary border border-outline-variant/10 shadow-xl shrink-0 group-hover:scale-105 transition-transform duration-500 overflow-hidden">
             {brandLogo ? (
               <img src={brandLogo} alt={brandName} className="w-full h-full object-cover" />
             ) : (
@@ -260,43 +340,89 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
         <div className="lg:col-span-2 flex flex-col gap-6">
           
           {/* Milestone Track */}
-          <div className="px-4 mb-8">
-            <div className="milestone-track">
-              {[
-                { id: 'pending_payment', label: 'Funded' },
-                { id: 'in_progress', label: 'Working' },
-                { id: 'in_review', label: 'Review' },
-                { id: 'pending_clearance', label: 'Clearance' },
-                { id: 'completed', label: 'Finalized' }
-              ].map((milestone, i, arr) => {
-                const steps = ['pending_payment', 'in_progress', 'in_review', 'pending_clearance', 'completed'];
-                const currentIndex = steps.indexOf(normalizedStatus);
-                const milestoneIndex = steps.indexOf(milestone.id);
-                const isActive = milestoneIndex <= currentIndex;
-                const isCurrent = milestoneIndex === currentIndex;
+          {(() => {
+            const isPhysicalDeal = Boolean(
+              deal.productRequirement === 'physical_shipment' || 
+              deal.shippingDetails?.isPhysicalProduct
+            );
+            const requiresReturn = Boolean(deal.shippingDetails?.requiresReturn);
 
-                return (
-                  <div key={milestone.id} className="relative">
-                      <div className={`milestone-node ${isActive ? 'milestone-node-active' : ''} ${isCurrent ? 'ring-8 ring-secondary/20' : ''}`} />
-                      <span className={`milestone-label ${isActive ? 'text-on-surface font-black' : 'text-on-surface-variant/40'}`}>
-                        {milestone.label}
-                      </span>
-                  </div>
-                );
-              })}
-              
-              {/* Progress fill */}
-              <div 
-                className="absolute top-0 h-full bg-secondary transition-all duration-1000 ease-in-out rounded-full"
-                style={{ 
-                  left: '6px',
-                  width: (Math.max(0, ['pending_payment', 'in_progress', 'in_review', 'pending_clearance', 'completed'].indexOf(normalizedStatus))) > 0 
-                    ? `calc(${ (Math.max(0, ['pending_payment', 'in_progress', 'in_review', 'pending_clearance', 'completed'].indexOf(normalizedStatus)) / 4) * 100 }% - 12px)`
-                    : '0px'
-                }}
-              />
-            </div>
-          </div>
+            const milestones = isPhysicalDeal
+              ? (requiresReturn ? [
+                  { id: 'pending_payment', label: 'Funded' },
+                  { id: 'shipping', label: 'Delivery' },
+                  { id: 'in_progress', label: 'Shooting' },
+                  { id: 'in_review', label: 'Review' },
+                  { id: 'return', label: 'Return' },
+                  { id: 'completed', label: 'Finalized' }
+                ] : [
+                  { id: 'pending_payment', label: 'Funded' },
+                  { id: 'shipping', label: 'Delivery' },
+                  { id: 'in_progress', label: 'Shooting' },
+                  { id: 'in_review', label: 'Review' },
+                  { id: 'completed', label: 'Finalized' }
+                ])
+              : [
+                  { id: 'pending_payment', label: 'Funded' },
+                  { id: 'in_progress', label: 'Working' },
+                  { id: 'in_review', label: 'Review' },
+                  { id: 'pending_clearance', label: 'Clearance' },
+                  { id: 'completed', label: 'Finalized' }
+                ];
+
+            const getStepIndex = (status) => {
+              if (!isPhysicalDeal) {
+                const steps = ['pending_payment', 'in_progress', 'in_review', 'pending_clearance', 'completed'];
+                return steps.indexOf(status);
+              }
+              if (status === 'pending_payment') return 0;
+              if (['awaiting_address', 'awaiting_shipment', 'product_in_transit'].includes(status)) return 1;
+              if (['in_progress', 'paused'].includes(status)) return 2;
+              if (['in_review', 'revision_requested'].includes(status)) return 3;
+              if (requiresReturn) {
+                if (['awaiting_return_dispatch', 'return_in_transit', 'awaiting_clean_master'].includes(status)) return 4;
+                if (status === 'completed') return 5;
+              } else {
+                if (status === 'awaiting_clean_master') return 3;
+                if (status === 'completed') return 4;
+              }
+              return 0;
+            };
+
+            const currentIndex = getStepIndex(normalizedStatus);
+            const totalSteps = milestones.length - 1;
+
+            return (
+              <div className="px-4 mb-8">
+                <div className="milestone-track">
+                  {milestones.map((milestone, i) => {
+                    const isActive = i <= currentIndex;
+                    const isCurrent = i === currentIndex;
+
+                    return (
+                      <div key={milestone.id} className="relative">
+                          <div className={`milestone-node ${isActive ? 'milestone-node-active' : ''} ${isCurrent ? 'ring-8 ring-secondary/20' : ''}`} />
+                          <span className={`milestone-label ${isActive ? 'text-on-surface font-black' : 'text-on-surface-variant/40'}`}>
+                            {milestone.label}
+                          </span>
+                      </div>
+                    );
+                  })}
+                  
+                  {/* Progress fill */}
+                  <div 
+                    className="absolute top-0 h-full bg-secondary transition-all duration-1000 ease-in-out rounded-full"
+                    style={{ 
+                      left: '6px',
+                      width: currentIndex > 0 
+                        ? `calc(${ (currentIndex / totalSteps) * 100 }% - 12px)`
+                        : '0px'
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
           {error && (
             <div className="bg-error/10 text-error p-4 rounded-2xl text-sm font-bold border border-error/20 flex items-center gap-3">
@@ -380,7 +506,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
 
           {/* DEAL NOTES & BRIEF GUIDELINES (IF ANY) */}
           {deal.dealNotes ? (
-            <div className="bg-surface-container/10 backdrop-blur-md border border-outline-variant/15 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-4">
+            <div className="bg-surface-container/10 border border-outline-variant/15 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-4">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <h4 className="font-black text-secondary uppercase text-xs tracking-widest flex items-center gap-2">
                   <FileText size={16} /> Collaboration Brief & Instructions
@@ -400,7 +526,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
             </div>
           ) : (
             currentRole === 'brand' && normalizedStatus !== 'completed' && normalizedStatus !== 'cancelled' && (
-              <div className="bg-surface-container/5 backdrop-blur-md border border-dashed border-outline-variant/30 p-5 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-4 flex items-center justify-between gap-4">
+              <div className="bg-surface-container/5 border border-dashed border-outline-variant/30 p-5 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
                     <FileText size={16} />
@@ -425,7 +551,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
             const reqUrl = deal.brandAssetsUrl || deal.requirementsUrl || deal.applicationId?.campaignId?.requirementsLink;
             if (reqUrl) {
               return (
-                <div className="bg-amber-500/10 backdrop-blur-md border border-amber-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6">
+                <div className="bg-amber-500/10 border border-amber-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <h4 className="font-black text-amber-400 uppercase text-xs tracking-widest flex items-center gap-2">
                       <ExternalLink size={16} /> Brand Requirements & Raw Video Assets (Google Drive)
@@ -455,7 +581,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
             }
             if (currentRole === 'brand' && normalizedStatus !== 'completed' && normalizedStatus !== 'cancelled') {
               return (
-                <div className="bg-surface-container/5 backdrop-blur-md border border-dashed border-outline-variant/30 p-5 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6 flex items-center justify-between gap-4">
+                <div className="bg-surface-container/5 border border-dashed border-outline-variant/30 p-5 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
                       <ExternalLink size={16} />
@@ -477,11 +603,377 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
             return null;
           })()}
 
+          {/* SECURITY & WATERMARK GUIDELINES */}
+          <div className="bg-gradient-to-r from-secondary/15 via-purple-500/10 to-transparent border border-secondary/20 p-5 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-secondary/20 flex items-center justify-center text-secondary shrink-0 border border-secondary/30">
+                <ShieldCheck size={20} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-secondary flex items-center gap-1.5">
+                    <Sparkles size={13} />
+                    {currentRole === 'creator' ? 'Creator Protection: Watermarked Preview Flow' : 'Brand Assurance: Watermarked Draft Review'}
+                  </h4>
+                  {deal.autoReleaseAt && (
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full border border-orange-500/30 flex items-center gap-1">
+                      <Clock size={11} /> 10-Day Protection: {getAutoReleaseCountdown()}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-on-surface-variant font-medium leading-relaxed">
+                  {currentRole === 'creator' ? (
+                    <>
+                      Please upload your initial review video with a visible watermark (e.g. <em>"PREVIEW ONLY - KINO"</em>). 
+                      Once the brand approves your draft {deal.shippingDetails?.requiresReturn ? 'and confirms return receipt of the physical product' : ''}, you will provide the clean unwatermarked master file to release your escrow payment.
+                    </>
+                  ) : (
+                    <>
+                      You are reviewing a watermarked preview draft. Once you approve the creative draft {deal.shippingDetails?.requiresReturn ? 'and receive your returned product parcel' : ''}, the creator will provide the clean unwatermarked master video for download.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* PHYSICAL PRODUCT SHIPPING & RETURN TRACKING CARD (FOR PHYSICAL UGC DEALS) */}
+          {(() => {
+            const isPhysical = Boolean(deal.productRequirement === 'physical_shipment' || deal.shippingDetails?.isPhysicalProduct);
+            if (!isPhysical) return null;
+
+            const ship = deal.shippingDetails || {};
+            const isReturnRequired = Boolean(ship.requiresReturn);
+            const deliveryAddr = ship.deliveryAddress || {};
+            const forwardShip = ship.forwardShipment || {};
+            const returnShip = ship.returnShipment || {};
+            const returnAddr = returnShip.returnAddress || {};
+
+            return (
+              <div className="bg-surface-container/10 border border-orange-500/30 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-outline-variant/10">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30">
+                      <Package size={16} />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-wider text-orange-400">
+                        Physical Product Logistics
+                      </h4>
+                      <p className="text-[11px] text-on-surface-variant font-medium">
+                        {ship.productName ? `Item: "${ship.productName}"` : 'Physical Shoot Sample'}
+                        {ship.productValue > 0 ? ` (Value: ₹${ship.productValue.toLocaleString()})` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  {isReturnRequired ? (
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-md flex items-center gap-1">
+                      <RotateCcw size={11} /> Return Required After Shoot
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md flex items-center gap-1">
+                      <Check size={11} /> Gifting / Creator Keeps Product
+                    </span>
+                  )}
+                </div>
+
+                {/* STEP 1: CREATOR SHIPPING ADDRESS */}
+                <div className="mb-4 p-4 rounded-xl bg-surface-container/20 border border-outline-variant/10">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                      <Truck size={13} className="text-secondary" /> 1. Creator Delivery Address
+                    </span>
+                    {deliveryAddr.confirmedAt && (
+                      <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wide flex items-center gap-1">
+                        <CheckCircle size={11} /> Confirmed
+                      </span>
+                    )}
+                  </div>
+
+                  {normalizedStatus === 'awaiting_address' && currentRole === 'creator' ? (
+                    <div className="flex flex-col gap-3 mt-2">
+                      <p className="text-xs text-on-surface-variant">Brand has funded the escrow. Please confirm where the product should be shipped:</p>
+                      <input
+                        type="text"
+                        placeholder="Street Address / Flat / Building"
+                        value={addressForm.street}
+                        onChange={e => setAddressForm({ ...addressForm, street: e.target.value })}
+                        className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                      />
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          placeholder="City"
+                          value={addressForm.city}
+                          onChange={e => setAddressForm({ ...addressForm, city: e.target.value })}
+                          className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                        />
+                        <input
+                          type="text"
+                          placeholder="State"
+                          value={addressForm.state}
+                          onChange={e => setAddressForm({ ...addressForm, state: e.target.value })}
+                          className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Pin Code"
+                          value={addressForm.zip}
+                          onChange={e => setAddressForm({ ...addressForm, zip: e.target.value })}
+                          className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                        />
+                      </div>
+                      <button
+                        disabled={loading || !addressForm.street || !addressForm.city || !addressForm.state || !addressForm.zip}
+                        onClick={() => handleAction('confirm-shipping-address', addressForm)}
+                        className="self-start px-5 py-2.5 rounded-xl bg-secondary text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
+                      >
+                        {loading ? 'Saving...' : 'Confirm Shipping Address'}
+                      </button>
+                    </div>
+                  ) : normalizedStatus === 'awaiting_address' && currentRole === 'brand' ? (
+                    <p className="text-xs text-amber-300 font-medium">Escrow coins secured! Waiting for creator to confirm their delivery address.</p>
+                  ) : deliveryAddr.street ? (
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-on-surface font-medium">
+                      <div>
+                        <p>{deliveryAddr.street}, {deliveryAddr.city}, {deliveryAddr.state} - {deliveryAddr.zip}</p>
+                        <p className="text-[10px] text-on-surface-variant/70 uppercase">Country: {deliveryAddr.country || 'India'}</p>
+                      </div>
+                      {currentRole === 'brand' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const fullAddr = `${deliveryAddr.street}, ${deliveryAddr.city}, ${deliveryAddr.state} - ${deliveryAddr.zip}, ${deliveryAddr.country || 'India'}`;
+                            navigator.clipboard.writeText(fullAddr);
+                            setCopiedAddress(true);
+                            setTimeout(() => setCopiedAddress(false), 2500);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container/30 hover:bg-surface-container text-secondary text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border border-outline-variant/20 cursor-pointer shrink-0"
+                        >
+                          {copiedAddress ? <><Check size={11} /> Address Copied!</> : <><Copy size={11} /> Copy Address</>}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-on-surface-variant font-medium">No address provided yet.</p>
+                  )}
+                </div>
+
+                {/* STEP 2: BRAND FORWARD DISPATCH */}
+                <div className="mb-4 p-4 rounded-xl bg-surface-container/20 border border-outline-variant/10">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                      <Truck size={13} className="text-orange-400" /> 2. Brand Parcel Dispatch (To Creator)
+                    </span>
+                    {forwardShip.shippedAt && (
+                      <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wide flex items-center gap-1">
+                        <CheckCircle size={11} /> Dispatched
+                      </span>
+                    )}
+                  </div>
+
+                  {normalizedStatus === 'awaiting_shipment' && currentRole === 'brand' ? (
+                    <div className="flex flex-col gap-3 mt-2">
+                      <p className="text-xs text-on-surface-variant">Creator address is confirmed. Please arrange external courier shipment and input tracking details:</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          placeholder="Courier Partner (e.g. Delhivery, BlueDart, DTDC)"
+                          value={forwardDispatchForm.courierName}
+                          onChange={e => setForwardDispatchForm({ ...forwardDispatchForm, courierName: e.target.value })}
+                          className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Tracking Number / AWB"
+                          value={forwardDispatchForm.trackingNumber}
+                          onChange={e => setForwardDispatchForm({ ...forwardDispatchForm, trackingNumber: e.target.value })}
+                          className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                        />
+                      </div>
+                      <input
+                        type="url"
+                        placeholder="Tracking Web Link (Optional)"
+                        value={forwardDispatchForm.trackingUrl}
+                        onChange={e => setForwardDispatchForm({ ...forwardDispatchForm, trackingUrl: e.target.value })}
+                        className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                      />
+                      <button
+                        disabled={loading || !forwardDispatchForm.courierName || !forwardDispatchForm.trackingNumber}
+                        onClick={() => handleAction('dispatch-product', forwardDispatchForm)}
+                        className="self-start px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
+                      >
+                        {loading ? 'Submitting...' : 'Mark as Shipped & Share Tracking'}
+                      </button>
+                    </div>
+                  ) : normalizedStatus === 'awaiting_shipment' && currentRole === 'creator' ? (
+                    <p className="text-xs text-on-surface-variant font-medium">Your shipping address is confirmed! Waiting for brand to dispatch the product parcel.</p>
+                  ) : forwardShip.shippedAt ? (
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-on-surface font-medium">
+                      <div>
+                        <p className="font-bold">Courier: {forwardShip.courierName} • AWB: <span className="font-mono text-secondary">{forwardShip.trackingNumber}</span></p>
+                        {forwardShip.trackingUrl && (
+                          <a href={forwardShip.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-secondary hover:underline inline-flex items-center gap-1 mt-0.5">
+                            Track Online <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </div>
+                      {normalizedStatus === 'product_in_transit' && currentRole === 'creator' && (
+                        <button
+                          disabled={loading}
+                          onClick={() => handleAction('confirm-product-received')}
+                          className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer"
+                        >
+                          {loading ? 'Confirming...' : '📦 Confirm Product Received & Start Shoot Clock'}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-on-surface-variant font-medium">Awaiting brand dispatch.</p>
+                  )}
+
+                  {normalizedStatus === 'product_in_transit' && (
+                    <div className="mt-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 font-bold flex items-center gap-2">
+                      <Clock size={13} className="animate-pulse" />
+                      <span>Shoot Clock is FROZEN while parcel is in transit. Timer begins when creator confirms receipt!</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* STEP 3: RETURN LOGISTICS (WHEN RETURN REQUIRED) */}
+                {isReturnRequired && (
+                  <div className="p-4 rounded-xl bg-surface-container/20 border border-outline-variant/10">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                        <RotateCcw size={13} className="text-amber-400" /> 3. Return Parcel Dispatch (Creator to Brand)
+                      </span>
+                      {returnShip.receivedAt ? (
+                        <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wide flex items-center gap-1">
+                          <CheckCircle size={11} /> Return Received
+                        </span>
+                      ) : returnShip.shippedAt ? (
+                        <span className="text-[10px] font-black text-amber-400 uppercase tracking-wide flex items-center gap-1">
+                          <Clock size={11} /> Return in Transit
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {returnAddr.street && (
+                      <div className="mb-3 p-3 rounded-lg bg-surface-container/30 border border-outline-variant/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold text-on-surface-variant/70 block">Brand's Return Warehouse Address:</span>
+                          <p className="font-medium text-on-surface">{returnAddr.street}, {returnAddr.city}, {returnAddr.state} - {returnAddr.zip}</p>
+                        </div>
+                        {currentRole === 'creator' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const fullRAddr = `${returnAddr.street}, ${returnAddr.city}, ${returnAddr.state} - ${returnAddr.zip}`;
+                              navigator.clipboard.writeText(fullRAddr);
+                              setCopiedReturnAddress(true);
+                              setTimeout(() => setCopiedReturnAddress(false), 2500);
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-surface-container/30 hover:bg-surface-container text-secondary text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border border-outline-variant/20 cursor-pointer shrink-0"
+                          >
+                            {copiedReturnAddress ? <><Check size={11} /> Copied!</> : <><Copy size={11} /> Copy Address</>}
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {normalizedStatus === 'awaiting_return_dispatch' && currentRole === 'creator' ? (
+                      <div className="flex flex-col gap-3 mt-2">
+                        <p className="text-xs text-on-surface-variant font-medium">Your video draft has been approved! Please pack and return the physical product to the brand address above:</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Return Courier Name (e.g. Delhivery, DTDC, BlueDart)"
+                            value={returnDispatchForm.courierName}
+                            onChange={e => setReturnDispatchForm({ ...returnDispatchForm, courierName: e.target.value })}
+                            className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Return Tracking AWB"
+                            value={returnDispatchForm.trackingNumber}
+                            onChange={e => setReturnDispatchForm({ ...returnDispatchForm, trackingNumber: e.target.value })}
+                            className="px-3.5 py-2.5 bg-surface-container/20 border border-outline-variant/20 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-secondary"
+                          />
+                        </div>
+                        <button
+                          disabled={loading || !returnDispatchForm.courierName || !returnDispatchForm.trackingNumber}
+                          onClick={() => handleAction('dispatch-return', returnDispatchForm)}
+                          className="self-start px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
+                        >
+                          {loading ? 'Submitting...' : 'Submit Return Tracking'}
+                        </button>
+                      </div>
+                    ) : normalizedStatus === 'return_in_transit' && currentRole === 'brand' ? (
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-2">
+                        <div>
+                          <p className="text-xs font-bold text-on-surface">Return Courier: {returnShip.courierName} • AWB: <span className="font-mono text-secondary">{returnShip.trackingNumber}</span></p>
+                          <p className="text-[10px] text-amber-300 font-bold mt-1">Please inspect parcel upon arrival. Escrow funds will auto-release in 10 days if inactive.</p>
+                        </div>
+                        <button
+                          disabled={loading}
+                          onClick={() => handleAction('confirm-return-received')}
+                          className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+                        >
+                          {loading ? 'Processing...' : '📦 Confirm Return Received in Good Condition'}
+                        </button>
+                      </div>
+                    ) : returnShip.shippedAt ? (
+                      <p className="text-xs text-on-surface font-medium">Return Courier: {returnShip.courierName} • AWB: <span className="font-mono text-secondary">{returnShip.trackingNumber}</span></p>
+                    ) : (
+                      <p className="text-xs text-on-surface-variant font-medium">Return dispatch will unlock after video draft approval.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* STEP 4: CLEAN MASTER FILE HANDOVER (WHEN DRAFT APPROVED) */}
+          {normalizedStatus === 'awaiting_clean_master' && (
+            <div className="bg-emerald-500/10 border border-emerald-500/30 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] mb-6">
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles size={18} className="text-emerald-400" />
+                <h4 className="text-sm font-black uppercase tracking-wider text-emerald-400">Creative Approved! Clean Master Video Required</h4>
+              </div>
+              <p className="text-xs text-on-surface-variant font-medium mb-4">
+                The brand has approved your creative draft! Provide the unwatermarked final video file to complete the collaboration and release your escrow coins.
+              </p>
+
+              {currentRole === 'creator' ? (
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="url"
+                    placeholder="Paste unwatermarked high-res master video link (Google Drive / Frame.io / Cloud)"
+                    value={cleanMasterUrl}
+                    onChange={e => setCleanMasterUrl(e.target.value)}
+                    className="flex-1 px-4 py-3 bg-surface-container/20 border border-emerald-500/30 rounded-xl text-xs text-on-surface font-medium outline-none focus:border-emerald-400"
+                  />
+                  <button
+                    disabled={loading || !cleanMasterUrl}
+                    onClick={() => handleAction('submit-clean-master', { cleanMasterUrl })}
+                    className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    {loading ? 'Delivering...' : 'Deliver Clean Master & Claim Coins 🪙'}
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3 bg-surface-container/20 rounded-xl text-xs text-emerald-300 font-bold">
+                  Draft approved! Creator has been requested to submit the final unwatermarked master file.
+                </div>
+              )}
+            </div>
+          )}
+
           {/* BRAND ACTIONS */}
           {currentRole === 'brand' && (
             <div className="pt-6 border-t border-outline-variant/10">
               {normalizedStatus === 'pending_payment' && (
-                <div className="bg-surface-container/10 backdrop-blur-md rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-6 border border-outline-variant/10 hover:border-primary/25 transition-all">
+                <div className="bg-surface-container/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-6 border border-outline-variant/10 hover:border-primary/25 transition-all">
                   <p className="text-sm text-on-surface-variant mb-4 leading-relaxed">Allocate Milestone Coins. Funds are only released upon your approval of the final deliverables.</p>
                   
                   <div className="mb-6 text-left">
@@ -509,7 +1001,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
               )}
 
               {(normalizedStatus === 'in_progress' || normalizedStatus === 'revision_requested') && (
-                <div className="bg-surface-container/10 backdrop-blur-md p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] border border-secondary/20">
+                <div className="bg-surface-container/10 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] border border-secondary/20">
                   <h4 className="font-black text-secondary uppercase text-xs tracking-widest mb-2 flex items-center gap-2">
                     <Clock size={16} /> Waiting for Creator
                   </h4>
@@ -518,21 +1010,34 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
               )}
 
               {normalizedStatus === 'in_review' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-primary/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
-                  <h4 className="font-black text-primary uppercase text-xs tracking-widest mb-4">Review Deliverables</h4>
+                <div className="bg-surface-container/10 border border-primary/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h4 className="font-black text-primary uppercase text-xs tracking-widest">Review Watermarked Deliverables</h4>
+                    {deal.autoReleaseAt && (
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full border border-orange-500/30 flex items-center gap-1">
+                        <Clock size={11} /> 10-Day Auto-Approval: {getAutoReleaseCountdown()}
+                      </span>
+                    )}
+                  </div>
+
                   <div className="bg-surface-container/20 p-4 rounded-xl border border-outline-variant/10 mb-6 break-all font-bold text-sm text-primary flex items-center gap-3">
                     <ExternalLink size={16} />
                     <a href={deal.contentUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
                       {deal.contentUrl || 'No URL Provided'}
                     </a>
                   </div>
+
                   <div className="flex flex-col sm:flex-row gap-4 items-center">
                     <button 
                       disabled={loading}
                       onClick={() => handleAction('review', { action: 'approve' })}
                       className="flex-1 py-4 bg-primary text-on-primary rounded-2xl font-black shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform text-sm w-full cursor-pointer"
                     >
-                      Approve & Release Funds
+                      {deal.shippingDetails?.requiresReturn
+                        ? 'Approve Draft & Request Return'
+                        : (deal.deliverables?.isWatermarked && !deal.deliverables?.cleanMasterUrl
+                          ? 'Approve Draft & Request Clean Master'
+                          : 'Approve & Release Funds')}
                     </button>
                     <button 
                       disabled={loading}
@@ -546,14 +1051,14 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
               )}
 
               {normalizedStatus === 'pending_clearance' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-teal-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                <div className="bg-surface-container/10 border border-teal-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
                   <h4 className="font-black text-teal-400 uppercase text-xs tracking-widest mb-4">Deliverables Approved</h4>
                   <p className="text-sm text-on-surface-variant">You have approved the deliverables. Admin is now clearing the payout to the creator.</p>
                 </div>
               )}
               
               {normalizedStatus === 'disputed' && (
-                <div className="bg-error/10 backdrop-blur-md border border-error/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                <div className="bg-error/10 border border-error/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
                   <h4 className="font-black text-error uppercase text-xs tracking-widest mb-4 flex items-center gap-2"><AlertCircle size={16} /> Deal Disputed</h4>
                   <p className="text-sm text-error/80 mb-2">Reason: {deal.disputeReason}</p>
                   <p className="text-sm text-on-surface-variant">Admin is reviewing this dispute. We will contact you soon.</p>
@@ -561,7 +1066,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
               )}
 
               {normalizedStatus === 'completed' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-emerald-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] text-left sm:text-center relative">
+                <div className="bg-surface-container/10 border border-emerald-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] text-left sm:text-center relative">
                   <div className="w-12 h-12 rounded-full bg-surface-container/20 flex items-center justify-center text-emerald-400 mb-4 sm:mx-auto border border-emerald-500/20">
                     <CheckCircle size={24} />
                   </div>
@@ -581,14 +1086,14 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
           {currentRole === 'creator' && (
             <div className="pt-6 border-t border-outline-variant/10">
               {normalizedStatus === 'pending_payment' && (
-                <div className="bg-surface-container/10 backdrop-blur-md rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-6 border border-outline-variant/10 text-left sm:text-center">
+                <div className="bg-surface-container/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-6 border border-outline-variant/10 text-left sm:text-center">
                   <Clock size={32} className="text-on-surface-variant/30 mb-4 animate-pulse sm:mx-auto" />
                   <p className="text-sm text-on-surface-variant leading-relaxed">Waiting for the brand to fund the funds-secured. <strong>Avoid starting work</strong> until payment is secured.</p>
                 </div>
               )}
 
               {(normalizedStatus === 'in_progress' || normalizedStatus === 'revision_requested') && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-secondary/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                <div className="bg-surface-container/10 border border-secondary/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
                   {(() => {
                     const reqUrl = deal.brandAssetsUrl || deal.requirementsUrl || deal.applicationId?.campaignId?.requirementsLink;
                     if (!reqUrl) return null;
@@ -609,56 +1114,75 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
                       </div>
                     );
                   })()}
-                  <h4 className="font-black text-secondary uppercase text-xs tracking-widest mb-4 flex items-center gap-2">
-                    {normalizedStatus === 'revision_requested' ? 'Revision Requested' : 'Submit Deliverables'}
-                  </h4>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h4 className="font-black text-secondary uppercase text-xs tracking-widest flex items-center gap-2">
+                      <Sparkles size={14} />
+                      {normalizedStatus === 'revision_requested' ? 'Submit Revised Preview' : 'Submit Deliverable (Watermarked Preview)'}
+                    </h4>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-secondary bg-secondary/10 px-2 py-0.5 rounded-md border border-secondary/20">
+                      Watermark Protected
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-on-surface-variant font-medium mb-4 leading-relaxed">
+                    Upload your video preview with a visible watermark (e.g. <em>"PREVIEW ONLY"</em>). Once approved, you will submit your clean master file.
+                  </p>
                   <div className="flex flex-col sm:flex-row gap-3 items-center w-full">
                     <input 
                       type="url" 
                       value={contentUrl}
                       onChange={(e) => setContentUrl(e.target.value)}
-                      placeholder="Add the drive-link of deliverables" 
-                      className="w-full sm:flex-1 px-5 py-4 bg-surface-container/10 backdrop-blur-md border border-outline-variant/15 rounded-xl text-on-surface outline-none focus:border-secondary/50 focus:ring-1 focus:ring-secondary/20 transition-all duration-300 font-bold text-sm"
+                      placeholder="Paste watermarked review video link (Google Drive / Frame.io / Dropbox)" 
+                      className="w-full sm:flex-1 px-5 py-4 bg-surface-container/10 border border-outline-variant/15 rounded-xl text-on-surface outline-none focus:border-secondary/50 focus:ring-1 focus:ring-secondary/20 transition-all duration-300 font-bold text-sm"
                     />
                     <button 
                       disabled={loading || !contentUrl}
-                      onClick={() => handleAction('submit-content', { contentUrl })}
+                      onClick={() => handleAction('submit-content', { contentUrl, isWatermarked: true })}
                       className="w-full sm:w-auto px-8 py-4 bg-secondary text-black rounded-xl font-black shadow-lg shadow-secondary/10 hover:scale-105 active:scale-95 transition-all text-sm cursor-pointer disabled:opacity-50"
                     >
-                      {loading ? 'Submitting...' : 'Submit Deliverable'}
+                      {loading ? 'Submitting...' : 'Submit Preview'}
                     </button>
                   </div>
                 </div>
               )}
 
               {normalizedStatus === 'in_review' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-outline-variant/10 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] flex items-center justify-between">
+                <div className="bg-surface-container/10 border border-outline-variant/10 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-full bg-surface-container/20 flex items-center justify-center text-secondary border border-outline-variant/10">
                       <Clock size={20} />
                     </div>
                     <div>
-                      <h4 className="font-black text-on-surface text-sm uppercase tracking-widest">In Review</h4>
-                      <p className="text-xs text-on-surface-variant">Waiting for Brand Approval</p>
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-black text-on-surface text-sm uppercase tracking-widest">Preview Under Review</h4>
+                        <span className="text-[9px] font-black uppercase tracking-wider bg-secondary/15 text-secondary px-2 py-0.5 rounded-full border border-secondary/20">Watermarked</span>
+                      </div>
+                      <p className="text-xs text-on-surface-variant mt-0.5">Waiting for Brand Creative Approval</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {deal.autoReleaseAt && (
+                      <span className="text-[10px] font-bold text-orange-300 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/20 flex items-center gap-1">
+                        <Clock size={11} /> Auto-Approves: {getAutoReleaseCountdown()}
+                      </span>
+                    )}
                     {deal.contentUrl && (
-                      <a href={deal.contentUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-secondary hover:underline">View Submission</a>
+                      <a href={deal.contentUrl} target="_blank" rel="noreferrer" className="text-xs font-bold text-secondary hover:underline flex items-center gap-1">
+                        View Submission <ExternalLink size={12} />
+                      </a>
                     )}
                   </div>
                 </div>
               )}
               
               {normalizedStatus === 'pending_clearance' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-teal-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                <div className="bg-surface-container/10 border border-teal-500/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
                   <h4 className="font-black text-teal-400 uppercase text-xs tracking-widest mb-4">Approved by Brand</h4>
                   <p className="text-sm text-on-surface-variant">Waiting for Admin Payout Clearance. Funds will be transferred to your bank account shortly.</p>
                 </div>
               )}
 
               {normalizedStatus === 'disputed' && (
-                <div className="bg-error/10 backdrop-blur-md border border-error/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
+                <div className="bg-error/10 border border-error/20 p-6 rounded-[1.5rem_0.5rem_1.5rem_0.5rem]">
                   <h4 className="font-black text-error uppercase text-xs tracking-widest mb-4 flex items-center gap-2"><AlertCircle size={16} /> Deal Disputed</h4>
                   <p className="text-sm text-error/80 mb-2">Reason: {deal.disputeReason}</p>
                   <p className="text-sm text-on-surface-variant">Admin is reviewing this dispute. We will contact you soon.</p>
@@ -666,7 +1190,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
               )}
 
               {normalizedStatus === 'completed' && (
-                <div className="bg-surface-container/10 backdrop-blur-md border border-emerald-500/20 p-8 rounded-[2rem_0.5rem_2rem_0.5rem] text-left sm:text-center shadow-xl shadow-emerald-500/5 relative">
+                <div className="bg-surface-container/10 border border-emerald-500/20 p-8 rounded-[2rem_0.5rem_2rem_0.5rem] text-left sm:text-center shadow-xl shadow-emerald-500/5 relative">
                   <div className="w-16 h-16 rounded-full bg-surface-container/20 flex items-center justify-center text-emerald-400 mb-4 sm:mx-auto border border-emerald-500/30">
                     <CheckCircle size={32} />
                   </div>
@@ -714,7 +1238,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
             const diffDays = Math.ceil((dueDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 
             return (
-              <div className="bg-surface-container/5 backdrop-blur-md border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
+              <div className="bg-surface-container/5 border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant flex items-center gap-2">
                     <Calendar size={14} className="text-secondary" /> Key Dates
@@ -765,7 +1289,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
           })()}
 
           {/* 2. Interactive Deliverables Checklist */}
-          <div className="bg-surface-container/5 backdrop-blur-md border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
+          <div className="bg-surface-container/5 border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
             <h4 className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-4 flex items-center gap-2">
               <ListTodo size={14} className="text-secondary" /> Deliverables
             </h4>
@@ -794,7 +1318,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
           </div>
 
           {/* 3. Partner Mini-Profile */}
-          <div className="bg-surface-container/5 backdrop-blur-md border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
+          <div className="bg-surface-container/5 border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
             <h4 className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-4 flex items-center gap-2">
               <UserSquare size={14} className="text-secondary" /> {currentRole === 'brand' ? 'Creator Profile' : 'Brand Profile'}
             </h4>
@@ -814,7 +1338,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
           </div>
 
           {/* 4. Activity Log */}
-          <div className="bg-surface-container/5 backdrop-blur-md border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
+          <div className="bg-surface-container/5 border border-outline-variant/10 rounded-[1.5rem_0.5rem_1.5rem_0.5rem] p-5">
             <h4 className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant mb-4 flex items-center gap-2">
               <Activity size={14} className="text-secondary" /> Activity Log
             </h4>
@@ -856,7 +1380,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
 
       {/* DISPUTE MODAL */}
       {showDisputeModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-outline-variant/20 rounded-[2rem] p-8 max-w-md w-full relative shadow-2xl">
             <h3 className="text-xl font-black text-error mb-2">File a Dispute</h3>
             <p className="text-sm text-on-surface-variant mb-6">If you are unable to resolve the issue with the other party, explain the problem below. Our admin team will arbitrate the resolution.</p>
@@ -887,7 +1411,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
 
       {/* PAUSE DEAL MODAL */}
       {showPauseModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-amber-500/30 rounded-[2rem] p-8 max-w-md w-full relative shadow-2xl">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
@@ -948,7 +1472,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
 
       {/* CANCEL DEAL MODAL */}
       {showCancelModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-red-500/30 rounded-[2rem] p-8 max-w-md w-full relative shadow-2xl">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center">
@@ -1019,7 +1543,7 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
 
       {/* EDIT DEAL PARAMETERS MODAL (Brands only) */}
       {currentRole === 'brand' && showEditModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-outline-variant/20 rounded-[2rem] p-8 max-w-lg w-full relative shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -1107,4 +1631,4 @@ function DealManager({ deal: initialDeal, onUpdate, user: userProp }) {
   );
 }
 
-export default DealManager;
+export default React.memo(DealManager);

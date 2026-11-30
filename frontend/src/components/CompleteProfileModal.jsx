@@ -133,7 +133,7 @@ const CompleteProfileModal = ({ isOpen, onClose, user, initialProfile, onComplet
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-gray-900/70 backdrop-blur-sm select-none">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-gray-900/70 select-none">
       <div className="w-full max-w-md bg-white border border-orange-100 rounded-[2.5rem] p-6 sm:p-8 shadow-2xl relative text-left max-h-[95vh] overflow-y-auto flex flex-col">
         <button
           onClick={onClose}

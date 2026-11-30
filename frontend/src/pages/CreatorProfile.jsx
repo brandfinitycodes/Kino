@@ -91,7 +91,7 @@ const CreatorProfile = () => {
 
       <Link
         to="/creators"
-        className="absolute top-6 left-6 z-50 flex items-center gap-2 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full text-gray-600 hover:text-orange-600 font-bold text-[11px] uppercase tracking-widest shadow-sm transition-all hover:scale-105"
+        className="absolute top-6 left-6 z-50 flex items-center gap-2 bg-white/95 px-4 py-2 rounded-full text-gray-600 hover:text-orange-600 font-bold text-[11px] uppercase tracking-widest shadow-sm transition-all hover:scale-105"
       >
         <ChevronLeft size={16} /> Back
       </Link>
@@ -114,7 +114,7 @@ const CreatorProfile = () => {
 
         {/* Profile Content Card with Orange Accent Border & Premium Background */}
         <div className="max-w-6xl mx-auto px-4 sm:px-8 -mt-20 sm:-mt-28 relative z-10 w-full">
-          <div className="bg-white/90 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-8 border border-orange-100 shadow-[0_24px_50px_rgba(251,146,60,0.06)] flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="bg-white/90 rounded-[2.5rem] p-6 sm:p-8 border border-orange-100 shadow-[0_24px_50px_rgba(251,146,60,0.06)] flex flex-col md:flex-row items-center justify-between gap-6">
 
             <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
               {/* Avatar Squircle */}
@@ -262,7 +262,7 @@ const CreatorProfile = () => {
           ].map((card, i) => (
             <div
               key={i}
-              className="bg-white/90 backdrop-blur-xl rounded-2xl sm:rounded-[28px] p-4 sm:p-6 shadow-[0_10px_35px_rgba(0,0,0,0.03)] border border-orange-100/70 flex flex-col hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden relative group"
+              className="bg-white/90 rounded-2xl sm:rounded-[28px] p-4 sm:p-6 shadow-[0_10px_35px_rgba(0,0,0,0.03)] border border-orange-100/70 flex flex-col hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(0,0,0,0.06)] transition-all duration-300 overflow-hidden relative group"
             >
               <div className={`absolute -right-6 -bottom-6 opacity-[0.04] ${card.bgText} transform group-hover:scale-125 group-hover:-rotate-12 transition-all duration-500`}>
                 {card.icon}
@@ -585,14 +585,14 @@ const CreatorProfile = () => {
       {selectedVideo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 animate-reveal-up">
           <div
-            className="absolute inset-0 bg-gray-900/95 backdrop-blur-2xl"
+            className="absolute inset-0 bg-gray-900/95"
             onClick={() => setSelectedVideo(null)}
           />
 
           <div className="relative w-full max-w-5xl aspect-video bg-black rounded-[2rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] border border-gray-800">
             <button
               onClick={() => setSelectedVideo(null)}
-              className="absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all cursor-pointer"
+              className="absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all cursor-pointer"
             >
               <X size={20} />
             </button>

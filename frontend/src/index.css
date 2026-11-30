@@ -131,7 +131,7 @@
 }
 
 .glass {
-  @apply bg-surface/90 backdrop-blur-2xl border-b border-outline-variant/30;
+  @apply bg-surface/90 border-b border-outline-variant/30;
 }
 
 .card {

@@ -132,13 +132,13 @@ const CreatorApplications = ({ applications, deals, onConfirm, onNudge, onWithdr
           <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-gray-900/20 to-transparent"></div>
 
           <div className="absolute top-3 right-3 z-10 flex gap-2">
-            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg overflow-hidden">
+            <div className="w-8 h-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shadow-lg overflow-hidden">
               {app.campaignId?.brandId?.logo ? <img src={app.campaignId.brandId.logo} className="w-full h-full object-cover" /> : <Building size={14} className="text-white drop-shadow-md" />}
             </div>
           </div>
 
           <div className="absolute bottom-3 left-3 z-10">
-            <span className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest backdrop-blur-md flex items-center gap-1.5 shadow-sm ${app.status === 'accepted' ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border border-emerald-400 shadow-md animate-pulse' :
+            <span className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-sm ${app.status === 'accepted' ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border border-emerald-400 shadow-md animate-pulse' :
               app.status === 'confirmed_by_creator' ? 'bg-emerald-600 text-white border border-emerald-400' :
                 app.status === 'shortlisted' ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white border border-indigo-400 shadow-md animate-pulse' :
                   app.status === 'rejected' ? 'bg-[#eb4898] text-white border border-[#eb4898]' :
@@ -256,7 +256,7 @@ const CreatorApplications = ({ applications, deals, onConfirm, onNudge, onWithdr
 
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl text-center md:text-left">
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/60 border border-white backdrop-blur-md mb-4 shadow-sm">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/95 border border-white mb-4 shadow-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
@@ -274,7 +274,7 @@ const CreatorApplications = ({ applications, deals, onConfirm, onNudge, onWithdr
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 bg-white/60 backdrop-blur-md p-3 rounded-[24px] shadow-sm border border-gray-100">
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 bg-white/95 p-3 rounded-[24px] shadow-sm border border-gray-100">
         <div className="flex gap-2 w-full sm:w-auto overflow-x-auto hide-scrollbar pb-1.5 pt-0.5 px-3 -mx-3 sm:mx-0 sm:px-0 scroll-smooth">
           {['All', 'Pending', 'Shortlisted', 'Accepted', 'Rejected'].map(f => (
             <button key={f} onClick={() => setFilterStatus(f)} className={`px-5 py-2.5 rounded-xl text-[11px] font-black tracking-widest uppercase transition-all whitespace-nowrap shadow-sm cursor-pointer ${filterStatus === f ? 'bg-gray-900 text-white' : 'bg-white text-gray-500 hover:text-gray-900 border border-gray-100'}`}>
@@ -312,7 +312,7 @@ const CreatorApplications = ({ applications, deals, onConfirm, onNudge, onWithdr
 
       {/* EDIT PROPOSAL MODAL */}
       {editingApp && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/70 z-[99999] flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -372,4 +372,4 @@ const CreatorApplications = ({ applications, deals, onConfirm, onNudge, onWithdr
 };
 
 
-export default CreatorApplications;
+export default React.memo(CreatorApplications);

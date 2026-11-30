@@ -61,7 +61,7 @@ const PhoneMockup = React.memo(({
             className="absolute inset-0 bg-black flex flex-col z-10"
           >
             {/* Mock Status Bar */}
-            <div className="h-8 bg-black/40 backdrop-blur-md border-b border-white/5 flex items-center justify-between px-6 pt-2 select-none z-20">
+            <div className="h-8 bg-black/40 border-b border-white/5 flex items-center justify-between px-6 pt-2 select-none z-20">
               <span className="text-[10px] font-black text-white">09:41</span>
               <div className="flex gap-1.5 text-white/80 text-[10px] font-bold">
                 <span>📶</span>
@@ -84,7 +84,7 @@ const PhoneMockup = React.memo(({
                 >
                   <img src={inf.image} alt="Influencer" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
-                  <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-md border border-white/10 p-3.5 rounded-xl shadow-lg">
+                  <div className="absolute bottom-4 left-4 right-4 bg-black/60 border border-white/10 p-3.5 rounded-xl shadow-lg">
                     <div className="flex justify-between items-center">
                       <span className="text-[8px] font-black text-orange-500 uppercase tracking-widest bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/30">
                         {inf.niche}
@@ -117,7 +117,7 @@ const PhoneMockup = React.memo(({
             className="absolute inset-0 bg-[#FAFAFC] flex flex-col z-20"
           >
             {/* Mock Status Bar */}
-            <div className="h-8 bg-white/60 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-6 pt-2 select-none z-20">
+            <div className="h-8 bg-white/95 border-b border-gray-100 flex items-center justify-between px-6 pt-2 select-none z-20">
               <span className="text-[10px] font-black text-gray-900">09:41</span>
               <div className="flex gap-1.5 text-gray-900 text-[10px] font-bold">
                 <span>📶</span>
@@ -508,7 +508,7 @@ const PhoneMockup = React.memo(({
             className="absolute inset-0 bg-[#FAFAFC] flex flex-col z-40"
           >
             {/* Mock Status Bar */}
-            <div className="h-8 bg-white/60 backdrop-blur-md flex items-center justify-between px-6 pt-2 select-none z-20">
+            <div className="h-8 bg-white/95 flex items-center justify-between px-6 pt-2 select-none z-20">
               <span className="text-[10px] font-black text-gray-900">09:41</span>
               <div className="flex gap-1.5 text-gray-900 text-[10px] font-bold">
                 <span>📶</span>

@@ -152,7 +152,7 @@ const CreatorWallet = ({ wallet, transactions, onWithdraw }) => {
           </div>
           
           <div className="flex gap-4 self-stretch md:self-auto">
-             <div className="bg-white/60 backdrop-blur-md rounded-2xl p-5 border border-white/50 flex-1 md:min-w-[120px] flex flex-col justify-center shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+             <div className="bg-white/95 rounded-2xl p-5 border border-white/50 flex-1 md:min-w-[120px] flex flex-col justify-center shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
               <div className="text-3xl font-black text-gray-900 mb-1">{(wallet?.balance + wallet?.fundsSecured)?.toLocaleString() || '0'} 🪙</div>
               <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Pipeline</div>
             </div>
@@ -168,12 +168,12 @@ const CreatorWallet = ({ wallet, transactions, onWithdraw }) => {
           <div className="relative z-10 flex flex-col h-full">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/60 flex items-center justify-center backdrop-blur-md border border-white/50">
+                <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center border border-white/50">
                   <Wallet size={18} className="text-emerald-600" />
                 </div>
                 <span className="text-[12px] font-bold uppercase tracking-widest text-emerald-800/60">Available Balance</span>
               </div>
-              <div className="px-3 py-1 bg-white/60 border border-white/50 rounded-lg backdrop-blur-sm">
+              <div className="px-3 py-1 bg-white/95 border border-white/50 rounded-lg">
                 <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Ready for Payout</span>
               </div>
             </div>
@@ -201,12 +201,12 @@ const CreatorWallet = ({ wallet, transactions, onWithdraw }) => {
           <div className="relative z-10 flex flex-col h-full">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/60 flex items-center justify-center backdrop-blur-md border border-white/50">
+                <div className="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center border border-white/50">
                   <Clock size={18} className="text-amber-600" />
                 </div>
                 <span className="text-[12px] font-bold uppercase tracking-widest text-amber-800/60">Milestone Coins (Locked)</span>
               </div>
-              <div className="px-3 py-1 bg-white/60 border border-white/50 rounded-lg backdrop-blur-sm">
+              <div className="px-3 py-1 bg-white/95 border border-white/50 rounded-lg">
                  <span className="text-[10px] font-bold text-amber-600 uppercase tracking-widest flex items-center gap-1.5"><ShieldCheck size={12}/> Secured</span>
               </div>
             </div>
@@ -309,7 +309,7 @@ const CreatorWallet = ({ wallet, transactions, onWithdraw }) => {
           {showWithdrawModal && (
             <div className="fixed inset-0 z-[99999] overflow-y-auto flex items-center justify-center p-4">
               <div 
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                className="fixed inset-0 bg-black/60"
                 onClick={() => setShowWithdrawModal(false)}
               />
               <motion.div 
@@ -507,4 +507,4 @@ const CreatorWallet = ({ wallet, transactions, onWithdraw }) => {
   );
 };
 
-export default CreatorWallet;
+export default React.memo(CreatorWallet);

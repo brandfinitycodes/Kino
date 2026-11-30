@@ -151,7 +151,7 @@ const WalletOverview = ({ profile, setProfile }) => {
           </div>
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-6 sm:mb-10">
-              <div className="w-10 h-10 rounded-xl bg-[#EA580C]/10 flex items-center justify-center backdrop-blur-sm">
+              <div className="w-10 h-10 rounded-xl bg-[#EA580C]/10 flex items-center justify-center">
                 <Landmark size={20} />
               </div>
               <span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.3em]">Available Balance</span>
@@ -169,7 +169,7 @@ const WalletOverview = ({ profile, setProfile }) => {
               >
                 Withdraw Funds
               </button>
-              <div className="w-full sm:w-auto px-6 sm:px-8 py-4 sm:py-5 bg-[#EA580C]/5 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest flex items-center justify-center sm:justify-start gap-3 backdrop-blur-sm border border-white/10">
+              <div className="w-full sm:w-auto px-6 sm:px-8 py-4 sm:py-5 bg-[#EA580C]/5 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest flex items-center justify-center sm:justify-start gap-3 border border-white/10">
                 <CheckCircle2 size={18} /> Instant Payouts Active
               </div>
             </div>
@@ -250,7 +250,7 @@ const WalletOverview = ({ profile, setProfile }) => {
       <motion.div variants={itemVariants} className="p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem_1rem_2.5rem_1rem] bg-[var(--bd-bg3)] border border-[var(--bd-border)] hover:border-[var(--bd-purple)] transition-all shadow-2xl overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 sm:mb-10">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/10 flex items-center justify-center text-on-surface shadow-inner">
+            <div className="w-12 h-12 rounded-2xl bg-surface-container/20 border border-outline-variant/10 flex items-center justify-center text-on-surface shadow-inner">
               <History size={24} />
             </div>
             <div>
@@ -258,7 +258,7 @@ const WalletOverview = ({ profile, setProfile }) => {
               <p className="text-[10px] font-black text-on-surface-variant/50 uppercase tracking-widest">Real-time Transaction Audit</p>
             </div>
           </div>
-          <button className="w-full sm:w-auto px-6 py-3 rounded-xl bg-surface-container/20 backdrop-blur-md text-on-surface font-black text-xs uppercase tracking-widest border border-outline-variant/10 hover:bg-on-surface hover:text-surface transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <button className="w-full sm:w-auto px-6 py-3 rounded-xl bg-surface-container/20 text-on-surface font-black text-xs uppercase tracking-widest border border-outline-variant/10 hover:bg-on-surface hover:text-surface transition-all flex items-center justify-center gap-2 cursor-pointer">
             <Download size={14} /> Export CSV
           </button>
         </div>
@@ -368,7 +368,7 @@ const WalletOverview = ({ profile, setProfile }) => {
 
       {/* Payout Settings */}
       {profile && (
-        <motion.div variants={itemVariants} className="p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem_1rem_2.5rem_1rem] bg-[var(--bd-bg3)] backdrop-blur-xl border border-[var(--bd-border)] hover:border-[var(--bd-yellow)] transition-all shadow-2xl">
+        <motion.div variants={itemVariants} className="p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem_1rem_2.5rem_1rem] bg-[var(--bd-bg3)] border border-[var(--bd-border)] hover:border-[var(--bd-yellow)] transition-all shadow-2xl">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div>
               <h3 className="text-xl sm:text-2xl font-black font-[Syne] tracking-tight text-[var(--bd-text)]">Financial Identity</h3>
@@ -393,7 +393,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                     payoutDetails: { ...prev.payoutDetails, method: e.target.value }
                   }))
                 }
-                className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/15 text-on-surface outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 [&>option]:bg-surface-container-high [&>option]:text-on-surface cursor-pointer text-sm"
+                className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 border border-outline-variant/15 text-on-surface outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 [&>option]:bg-surface-container-high [&>option]:text-on-surface cursor-pointer text-sm"
               >
                 <option value="upi">UPI Transfer</option>
                 <option value="bank">Direct Bank Transfer</option>
@@ -412,7 +412,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       payoutDetails: { ...prev.payoutDetails, upiId: e.target.value }
                     }))
                   }
-                  className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
+                  className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
                   placeholder="username@bank"
                 />
               </div>
@@ -429,7 +429,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                         payoutDetails: { ...prev.payoutDetails, accountHolderName: e.target.value }
                       }))
                     }
-                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
+                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
                     placeholder="John Doe"
                   />
                 </div>
@@ -444,7 +444,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                         payoutDetails: { ...prev.payoutDetails, bankAccountNumber: e.target.value }
                       }))
                     }
-                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
+                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 text-sm font-medium"
                     placeholder="••••••••••••"
                   />
                 </div>
@@ -459,7 +459,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                         payoutDetails: { ...prev.payoutDetails, ifscCode: e.target.value }
                       }))
                     }
-                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 backdrop-blur-md border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 uppercase text-sm font-medium"
+                    className="w-full px-4 py-4 sm:py-3.5 rounded-2xl bg-surface-container/20 border border-outline-variant/15 text-on-surface placeholder:text-on-surface-variant/30 outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-300 uppercase text-sm font-medium"
                     placeholder="SBIN0000123"
                   />
                 </div>
@@ -476,13 +476,13 @@ const WalletOverview = ({ profile, setProfile }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#EA580C]/80 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#EA580C]/80"
           >
             <motion.div 
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-surface-container-high/90 backdrop-blur-3xl rounded-[2rem] sm:rounded-[3rem_1rem_3rem_1rem] max-w-md w-full p-6 sm:p-8 border border-outline-variant/20 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden"
+              className="bg-surface-container-high/90 rounded-[2rem] sm:rounded-[3rem_1rem_3rem_1rem] max-w-md w-full p-6 sm:p-8 border border-outline-variant/20 shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden"
             >
               <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/20 rounded-full blur-[3rem]"></div>
               
@@ -516,7 +516,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       max={wallet?.balance || 0}
                       value={withdrawAmount}
                       onChange={(e) => setWithdrawAmount(e.target.value)}
-                      className="w-full pl-12 sm:pl-14 pr-6 py-4 sm:py-5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-black text-2xl sm:text-3xl outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                      className="w-full pl-12 sm:pl-14 pr-6 py-4 sm:py-5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-black text-2xl sm:text-3xl outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                       placeholder="0"
                     />
                   </div>
@@ -527,7 +527,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                   <select 
                     value={withdrawMethod}
                     onChange={(e) => setWithdrawMethod(e.target.value)}
-                    className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
+                    className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
                   >
                     <option value="upi" className="bg-surface-container-high text-on-surface">UPI Transfer</option>
                     <option value="bank" className="bg-surface-container-high text-on-surface">Bank Transfer</option>
@@ -543,7 +543,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       value={withdrawUpi}
                       onChange={(e) => setWithdrawUpi(e.target.value)}
                       placeholder="username@upi"
-                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
+                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
                     />
                   </div>
                 ) : (
@@ -553,7 +553,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       placeholder="Account Holder Name"
                       value={withdrawHolder}
                       onChange={(e) => setWithdrawHolder(e.target.value)}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
+                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
                     />
                     <input
                       type="text"
@@ -561,7 +561,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       placeholder="Bank Account Number"
                       value={withdrawAcc}
                       onChange={(e) => setWithdrawAcc(e.target.value)}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
+                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-bold text-sm outline-none focus:border-primary/50"
                     />
                     <input
                       type="text"
@@ -569,7 +569,7 @@ const WalletOverview = ({ profile, setProfile }) => {
                       placeholder="IFSC Code (e.g. SBIN0001234)"
                       value={withdrawIfsc}
                       onChange={(e) => setWithdrawIfsc(e.target.value.toUpperCase())}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 backdrop-blur-md border border-outline-variant/20 text-on-surface font-bold text-sm uppercase outline-none focus:border-primary/50"
+                      className="w-full px-4 py-3.5 rounded-2xl bg-surface-container/30 border border-outline-variant/20 text-on-surface font-bold text-sm uppercase outline-none focus:border-primary/50"
                     />
                   </div>
                 )}

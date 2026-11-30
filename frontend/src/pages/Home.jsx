@@ -794,7 +794,7 @@ const Home = () => {
                     scale: { duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] },
                     y: { duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 0.3 }
                   }}
-                  className="p-3 bg-[#1C1C21]/80 backdrop-blur-2xl border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
+                  className="p-3 bg-[#1C1C21]/80 border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
                 >
                   <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=100&q=80" alt="Stylist" className="w-10 h-10 rounded-full object-cover border-2 border-pink-500/50" />
                   <div className="flex flex-col">
@@ -814,7 +814,7 @@ const Home = () => {
                     scale: { duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] },
                     y: { duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.2 }
                   }}
-                  className="p-3 bg-[#1C1C21]/80 backdrop-blur-2xl border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
+                  className="p-3 bg-[#1C1C21]/80 border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
                 >
                   <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80" alt="Fashion" className="w-10 h-10 rounded-full object-cover border-2 border-indigo-500/50" />
                   <div className="flex flex-col">
@@ -834,7 +834,7 @@ const Home = () => {
                     scale: { duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] },
                     y: { duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }
                   }}
-                  className="p-3 bg-[#1C1C21]/80 backdrop-blur-2xl border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-5"
+                  className="p-3 bg-[#1C1C21]/80 border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-5"
                 >
                   <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=100&q=80" alt="Food" className="w-10 h-10 rounded-full object-cover border-2 border-orange-500/50" />
                   <div className="flex flex-col">
@@ -854,7 +854,7 @@ const Home = () => {
                     scale: { duration: 0.8, delay: 0.6, ease: [0.16, 1, 0.3, 1] },
                     y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.6 }
                   }}
-                  className="p-3 bg-[#1C1C21]/80 backdrop-blur-2xl border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
+                  className="p-3 bg-[#1C1C21]/80 border border-orange-500/50 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-3 pr-4 sm:pr-6"
                 >
                   <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=100&q=80" alt="Fitness" className="w-10 h-10 rounded-full object-cover border-2 border-emerald-500/50" />
                   <div className="flex flex-col">
@@ -889,7 +889,7 @@ const Home = () => {
                   </Link>
                   <Link
                     to="/creators"
-                    className="px-5 py-2.5 sm:px-10 sm:py-4 rounded-xl bg-white/10 backdrop-blur-sm text-white font-bold text-[10px] sm:text-sm tracking-widest uppercase hover:bg-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 border border-white/20"
+                    className="px-5 py-2.5 sm:px-10 sm:py-4 rounded-xl bg-white/10 text-white font-bold text-[10px] sm:text-sm tracking-widest uppercase hover:bg-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 border border-white/20"
                   >
                     View Creators
                   </Link>
@@ -1279,12 +1279,12 @@ const Home = () => {
 
                         {/* Top Badges */}
                         <div className="absolute top-5 left-5 z-20 flex gap-2">
-                          <span className="text-[9px] font-black text-white uppercase tracking-widest bg-white/20 backdrop-blur-md border border-white/10 px-3 py-1 rounded-md">
+                          <span className="text-[9px] font-black text-white uppercase tracking-widest bg-white/20 border border-white/10 px-3 py-1 rounded-md">
                             {campaign.niche || 'General'}
                           </span>
                         </div>
                         <div className="absolute top-5 right-5 z-20">
-                          <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 backdrop-blur-md border border-emerald-500/20 px-3 py-1 rounded-md flex items-center gap-1.5">
+                          <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-md flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                             Active
                           </span>

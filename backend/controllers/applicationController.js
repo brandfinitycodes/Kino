@@ -76,10 +76,19 @@ const applyToCampaign = async (req, res) => {
 
 const getCreatorApplications = async (req, res) => {
   try {
-    const creatorProfile = await CreatorProfile.findOne({ userId: req.user.id });
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
+    const creatorProfile = await CreatorProfile.findOne({ userId: req.user.id }).select('_id').lean();
     if (!creatorProfile) return res.status(404).json({ message: 'Creator not found' });
 
-    const applications = await Application.find({ creatorId: creatorProfile._id }).populate('campaignId');
+    const applications = await Application.find({ creatorId: creatorProfile._id })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('campaignId', 'title budget niche status brandId campaignType productRequirement')
+      .lean();
     res.json(applications);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -88,7 +97,16 @@ const getCreatorApplications = async (req, res) => {
 
 const getBrandApplications = async (req, res) => {
   try {
-    const applications = await Application.find({ campaignId: req.params.campaignId }).populate('creatorId');
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
+    const applications = await Application.find({ campaignId: req.params.campaignId })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('creatorId', 'name profilePicture niche location followerCount userId instagramProfile.connected')
+      .lean();
     res.json(applications);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -97,18 +115,35 @@ const getBrandApplications = async (req, res) => {
 
 const getAllApplications = async (req, res) => {
   try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
     let applications = [];
     if (req.user.role === 'creator') {
       const creatorProfile = await CreatorProfile.findOne({ userId: req.user.id }).select('_id').lean();
       if (creatorProfile) {
-        applications = await Application.find({ creatorId: creatorProfile._id }).populate('campaignId').lean();
+        applications = await Application.find({ creatorId: creatorProfile._id })
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .populate('campaignId', 'title budget niche status brandId campaignType productRequirement')
+          .lean();
       }
     } else if (req.user.role === 'brand') {
       const brandProfile = await BrandProfile.findOne({ userId: req.user.id }).select('_id').lean();
       if (brandProfile) {
         const campaigns = await Campaign.find({ brandId: brandProfile._id }).select('_id').lean();
         const campaignIds = campaigns.map(c => c._id);
-        applications = await Application.find({ campaignId: { $in: campaignIds } }).populate('creatorId campaignId').lean();
+        if (campaignIds.length > 0) {
+          applications = await Application.find({ campaignId: { $in: campaignIds } })
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit)
+            .populate('creatorId', 'name profilePicture niche location followerCount userId')
+            .populate('campaignId', 'title budget niche status brandId')
+            .lean();
+        }
       }
     }
     res.json(applications);
@@ -179,11 +214,25 @@ const updateApplicationStatus = async (req, res) => {
       const existingDeal = await Deal.findOne({ applicationId: application._id });
       if (!existingDeal) {
         await application.populate('campaignId');
+        const campaign = application.campaignId;
+        const isPhysical = campaign?.campaignType === 'ugc' && campaign?.productRequirement === 'physical_shipment';
+
         const deal = new Deal({
           applicationId: application._id,
-          brandId: application.campaignId?.brandId,
+          brandId: campaign?.brandId,
           creatorId: application.creatorId?._id || application.creatorId,
-          budget: application.campaignId?.budget || 0,
+          budget: campaign?.budget || 0,
+          campaignType: campaign?.campaignType || 'digital',
+          productRequirement: campaign?.productRequirement || 'none',
+          shippingDetails: {
+            isPhysicalProduct: isPhysical,
+            requiresReturn: Boolean(campaign?.productDetails?.requiresReturn),
+            productName: campaign?.productDetails?.productName || '',
+            productValue: campaign?.productDetails?.productValue || 0,
+            returnShipment: {
+              returnAddress: campaign?.productDetails?.returnAddress || {}
+            }
+          },
           status: 'pending_payment',
           paymentDetails: { status: 'pending' }
         });

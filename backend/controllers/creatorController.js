@@ -3,6 +3,9 @@ const CreatorProfile = require('../models/CreatorProfile');
 const Deal = require('../models/Deal');
 const Application = require('../models/Application');
 const { imagekit } = require('../middleware/uploadMiddleware');
+const { countWords } = require('../utils/wordLimit');
+
+const MAX_CREATOR_BIO_WORDS = 250;
 
 const updateProfile = async (req, res) => {
   const { 
@@ -11,6 +14,11 @@ const updateProfile = async (req, res) => {
     payoutDetails, socialLinks, shippingAddress, willNotPromote
   } = req.body;
   try {
+    if (bio !== undefined && countWords(bio) > MAX_CREATOR_BIO_WORDS) {
+      return res.status(400).json({
+        message: `Professional biography cannot exceed ${MAX_CREATOR_BIO_WORDS} words (currently ${countWords(bio)} words).`
+      });
+    }
     const updateData = {
       name,
       age,

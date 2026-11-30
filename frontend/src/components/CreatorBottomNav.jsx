@@ -1,49 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Folder, Briefcase, Wallet, LayoutDashboard, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import axios from '../utils/axios';
+import { useCreatorApplicationsCount, useUserDealsCount } from '../hooks/useNotifications';
 
 const CreatorBottomNav = ({ activeTab }) => {
   const { user } = useAuth();
   const location = useLocation();
-
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [hasUnread, setHasUnread] = useState(false);
-  const [applicationsCount, setApplicationsCount] = useState(0);
-  const [hasActiveDeals, setHasActiveDeals] = useState(false);
-
-  useEffect(() => {
-    if (!user || user.role !== 'creator') return;
-
-    const fetchCounts = async () => {
-      try {
-        const [notifRes, appsRes, dealsRes] = await Promise.all([
-          axios.get("/notifications").catch(() => ({ data: [] })),
-          axios.get("/applications/creator").catch(() => ({ data: [] })),
-          axios.get("/deals/user").catch(() => ({ data: [] }))
-        ]);
-
-        if (notifRes?.data) {
-          const unreads = notifRes.data.filter(n => !n.read);
-          setHasUnread(unreads.length > 0);
-          setUnreadCount(unreads.length);
-        }
-        if (appsRes?.data) {
-          setApplicationsCount(appsRes.data.filter(a => a.status === 'accepted' || a.status === 'confirmed_by_creator').length);
-        }
-        if (dealsRes?.data) {
-          setHasActiveDeals(dealsRes.data.some(d => d.status === 'in_progress'));
-        }
-      } catch (err) {
-        console.error("Error fetching bottom nav counts:", err);
-      }
-    };
-
-    fetchCounts();
-    const interval = setInterval(fetchCounts, 30000);
-    return () => clearInterval(interval);
-  }, [user]);
+  const isCreator = user?.role === 'creator';
+  const { applicationsCount } = useCreatorApplicationsCount(user, isCreator);
+  const { hasActiveDeals } = useUserDealsCount(user, isCreator);
 
   if (!user || user.role !== 'creator') return null;
 

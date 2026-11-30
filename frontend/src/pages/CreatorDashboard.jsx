@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/set-state-in-effect, no-unused-vars */
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import axios from "../utils/axios";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -17,6 +17,7 @@ import CreatorSettings from '../components/CreatorDashboard/CreatorSettings';
 import CreatorBottomNav from "../components/CreatorBottomNav";
 import KycRequiredModal from "../components/KycRequiredModal";
 import CompleteProfileModal from "../components/CompleteProfileModal";
+import { useNotificationCounts } from "../hooks/useNotifications";
 
 const CreatorDashboard = () => {
   const { user, setUser, logout } = useAuth();
@@ -39,15 +40,15 @@ const CreatorDashboard = () => {
   }, [location.search]);
 
   // Wrapper for setActiveTab to also update URL
-  const handleTabChange = (tab) => {
+  const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
     navigate(`/creator-dashboard?tab=${tab}`);
-  };
+  }, [navigate]);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     logout();
     navigate('/');
-  };
+  }, [logout, navigate]);
 
   const [profile, setProfile] = useState(null);
   const [applications, setApplications] = useState([]);
@@ -59,9 +60,8 @@ const CreatorDashboard = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  // Badge states for Top Header
-  const [hasUnread, setHasUnread] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  // Badge states for Top Header (shared TanStack Query cache)
+  const { hasUnread, unreadCount } = useNotificationCounts(user);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   
   const [kycModalOpen, setKycModalOpen] = useState(false);
@@ -69,40 +69,37 @@ const CreatorDashboard = () => {
   const [completeProfileOpen, setCompleteProfileOpen] = useState(false);
   const [hasShownKycPrompt, setHasShownKycPrompt] = useState(false);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
-      // Phase 1: Fetch critical profile & deals first to unblock dashboard immediately
-      const [profRes, dealsRes] = await Promise.allSettled([
-        axios.get("/creators/me"),
-        axios.get("/deals/user")
-      ]);
+      // Phase 1: Fire primary requests in parallel and unblock dashboard as soon as profile settles
+      const profPromise = axios.get("/creators/me")
+        .then(res => {
+          if (res?.data) {
+            setProfile(res.data);
+            if (res.data.profilePicture) {
+              setUser(prev => prev ? { ...prev, profilePicture: res.data.profilePicture, name: res.data.name } : prev);
+            }
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setLoading(false);
+        });
 
-      if (profRes.status === 'fulfilled' && profRes.value?.data) {
-        setProfile(profRes.value.data);
-        if (profRes.value.data.profilePicture) {
-          setUser(prev => prev ? { ...prev, profilePicture: profRes.value.data.profilePicture, name: profRes.value.data.name } : prev);
-        }
-      }
-      if (dealsRes.status === 'fulfilled' && dealsRes.value?.data) {
-        setDeals(Array.isArray(dealsRes.value.data) ? dealsRes.value.data : []);
-      }
+      const dealsPromise = axios.get("/deals/user")
+        .then(res => {
+          if (res?.data) {
+            setDeals(Array.isArray(res.data) ? res.data : []);
+          }
+        })
+        .catch(() => {});
 
-      // Unblock UI immediately so creator sees their dashboard instantly
-      setLoading(false);
-
-      // Phase 2: Fetch notifications in background for badge
-      axios.get("/notifications").then(notifRes => {
-        if (notifRes && notifRes.data) {
-          const unreads = notifRes.data.filter(n => !n.read);
-          setHasUnread(unreads.length > 0);
-          setUnreadCount(unreads.length);
-        }
-      }).catch(() => {});
+      await Promise.allSettled([profPromise, dealsPromise]);
     } catch (err) {
       console.error(err);
       setLoading(false);
     }
-  };
+  }, [setUser]);
 
   // Tab-by-tab lazy loading: only fetch heavy data for a tab when creator activates it
   useEffect(() => {
@@ -132,28 +129,11 @@ const CreatorDashboard = () => {
     fetchData();
   }, []);
 
-  // Poll for notification changes every 30s
-  useEffect(() => {
-    if (user) {
-      const interval = setInterval(async () => {
-        try {
-          const notifRes = await axios.get("/notifications").catch(() => ({ data: [] }));
-          if (notifRes && notifRes.data) {
-            const unreads = notifRes.data.filter(n => !n.read);
-            setHasUnread(unreads.length > 0);
-            setUnreadCount(unreads.length);
-          }
-        } catch (err) {
-          console.error(err);
-        }
-      }, 30000);
-      return () => clearInterval(interval);
-    }
-  }, [user]);
-
-  const isProfileIncomplete = user && profile && (
-    !profile.name || profile.name.startsWith('Creator-') || !profile.profilePicture
-  );
+  const isProfileIncomplete = useMemo(() => Boolean(
+    user && profile && (
+      !profile.name || profile.name.startsWith('Creator-') || !profile.profilePicture
+    )
+  ), [user, profile]);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -178,12 +158,12 @@ const CreatorDashboard = () => {
     }
   }, [user, profile, hasShownKycPrompt]);
 
-  const showToast = (text, type = 'success') => {
+  const showToast = useCallback((text, type = 'success') => {
     setMessage({ text, type });
     setTimeout(() => setMessage({ text: '', type: '' }), 3000);
-  };
+  }, []);
 
-  const handleApply = async (campaignId) => {
+  const handleApply = useCallback(async (campaignId) => {
     if (user?.kycStatus !== 'APPROVED') {
       setKycModalMessage("Identity verification is required before applying to campaigns. Complete KYC to continue.");
       setKycModalOpen(true);
@@ -197,9 +177,9 @@ const CreatorDashboard = () => {
     } catch (err) {
       showToast(err.response?.data?.message || "Error applying for campaign", 'error');
     }
-  };
+  }, [user?.kycStatus, showToast, fetchData, handleTabChange]);
 
-  const confirmApplication = async (appId, currentStatus) => {
+  const confirmApplication = useCallback(async (appId, currentStatus) => {
     if (user?.kycStatus !== 'APPROVED') {
       setKycModalMessage("Identity verification is required before accepting deals or starting contracts. Complete KYC to continue.");
       setKycModalOpen(true);
@@ -220,9 +200,9 @@ const CreatorDashboard = () => {
     } catch (err) {
       showToast(err.response?.data?.message || "Error confirming application.", 'error');
     }
-  };
+  }, [user?.kycStatus, fetchData, showToast, handleTabChange]);
 
-  const handleProfileSave = async (updatedProfile) => {
+  const handleProfileSave = useCallback(async (updatedProfile) => {
     try {
       const res = await axios.post("/creators/profile", updatedProfile);
       setProfile(res.data);
@@ -230,9 +210,9 @@ const CreatorDashboard = () => {
     } catch (err) {
       showToast("Error saving profile", 'error');
     }
-  };
+  }, [showToast]);
 
-  const handleAvatarUpload = async (e) => {
+  const handleAvatarUpload = useCallback(async (e) => {
     if (!e.target.files[0]) return;
     setIsUploading(true);
     const formData = new FormData();
@@ -247,14 +227,14 @@ const CreatorDashboard = () => {
     } finally {
       setIsUploading(false);
     }
-  };
+  }, [setUser, showToast]);
 
-  const handleWithdrawRequest = async () => {
+  const handleWithdrawRequest = useCallback(async () => {
     // Refresh wallet and transaction data after withdrawal
     await fetchData();
-  };
+  }, [fetchData]);
 
-  const handleNudgeApplication = async (appId) => {
+  const handleNudgeApplication = useCallback(async (appId) => {
     if (user?.kycStatus !== 'APPROVED') {
       setKycModalMessage("Identity verification is required before sending reminders or nudges to brands. Complete KYC to continue.");
       setKycModalOpen(true);
@@ -266,9 +246,9 @@ const CreatorDashboard = () => {
     } catch (err) {
       showToast(err.response?.data?.message || "Error sending nudge.", 'error');
     }
-  };
+  }, [user?.kycStatus, showToast]);
 
-  const handleWithdrawApplication = async (appId) => {
+  const handleWithdrawApplication = useCallback(async (appId) => {
     try {
       await axios.delete(`/applications/${appId}/withdraw`);
       showToast("Application withdrawn.");
@@ -276,16 +256,16 @@ const CreatorDashboard = () => {
     } catch (err) {
       showToast(err.response?.data?.message || "Error withdrawing application.", 'error');
     }
-  };
+  }, [showToast, fetchData]);
 
-  const sidebarItems = [
+  const sidebarItems = useMemo(() => [
     { id: 'discover', label: 'Discover', icon: <Compass size={20} /> },
     { id: 'profile', label: 'Profile View', icon: <LayoutDashboard size={20} /> },
     { id: 'applications', label: 'Applications', icon: <Folder size={20} />, count: applications.filter(a => ['accepted', 'confirmed_by_creator', 'shortlisted'].includes(a.status)).length },
     { id: 'deals', label: 'Deals', icon: <Briefcase size={20} />, count: deals.filter(d => d.status === 'in_progress' || d.status === 'revision_requested').length },
     { id: 'wallet', label: 'Wallet', icon: <Wallet size={20} /> },
     { id: 'settings', label: 'Edit Profile', icon: <User size={20} /> }
-  ];
+  ], [applications, deals]);
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
@@ -300,7 +280,7 @@ const CreatorDashboard = () => {
       <div className="fixed bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-orange-100/40 to-rose-100/40 rounded-full blur-[100px] translate-y-1/4 translate-x-1/4 pointer-events-none z-0"></div>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-64 bg-white/80 backdrop-blur-xl border-r border-gray-100 z-50 shadow-[0_4px_40px_rgba(0,0,0,0.03)]">
+      <aside className="hidden md:flex flex-col fixed top-0 md:top-20 left-0 h-screen md:h-[calc(100vh-5rem)] w-64 bg-white/95 border-r border-gray-100 z-40 shadow-[0_4px_40px_rgba(0,0,0,0.03)]">
         <div className="p-6">
           <Link to="/" className="flex items-center mb-6 hover:opacity-80 transition-opacity">
             <img
@@ -365,7 +345,7 @@ const CreatorDashboard = () => {
       </aside>
 
       {/* MOBILE HEADER */}
-      <header className="md:hidden fixed top-0 left-0 right-0 w-full bg-white/95 backdrop-blur-xl z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
+      <header className="md:hidden fixed top-0 left-0 right-0 w-full bg-white/95 z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
         <Link to="/" className="flex items-center">
           <img
             src="/growfox.png"
@@ -425,7 +405,7 @@ const CreatorDashboard = () => {
         <div className="w-full max-w-[1200px] mx-auto md:mt-8">
 
           {isProfileIncomplete && (
-            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up">
+            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
                 <p className="text-xs font-bold font-display uppercase tracking-wide leading-relaxed">

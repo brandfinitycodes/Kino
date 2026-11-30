@@ -35,7 +35,29 @@ const campaignSchema = new mongoose.Schema({
 
   requirements: [{
     type: String
-  }]
+  }],
+  campaignType: {
+    type: String,
+    enum: ['digital', 'ugc'],
+    default: 'digital'
+  },
+  productRequirement: {
+    type: String,
+    enum: ['none', 'physical_shipment'],
+    default: 'none'
+  },
+  productDetails: {
+    productName: { type: String, default: '' },
+    productValue: { type: Number, default: 0 },
+    requiresReturn: { type: Boolean, default: false },
+    returnAddress: {
+      street: { type: String, default: '' },
+      city: { type: String, default: '' },
+      state: { type: String, default: '' },
+      zip: { type: String, default: '' },
+      country: { type: String, default: '' }
+    }
+  }
 }, { timestamps: true });
 
 campaignSchema.index({ status: 1 });

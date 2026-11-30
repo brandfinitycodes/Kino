@@ -152,7 +152,7 @@ const ChatOverlay = ({ deal, onClose, currentUser }) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity cursor-pointer"
+          className="fixed inset-0 bg-black/40 transition-opacity cursor-pointer"
         />
 
         {/* Slide-out Drawer */}
@@ -164,7 +164,7 @@ const ChatOverlay = ({ deal, onClose, currentUser }) => {
           className="relative w-full sm:w-[460px] md:w-[480px] h-full h-[100dvh] bg-white shadow-[-16px_0_50px_rgba(0,0,0,0.2)] z-[100000] flex flex-col border-l border-gray-100 overflow-hidden"
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/80 backdrop-blur-md flex items-center justify-between shrink-0">
+          <div className="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center border border-gray-200 overflow-hidden shadow-xs shrink-0">
                 {isAdmin ? (

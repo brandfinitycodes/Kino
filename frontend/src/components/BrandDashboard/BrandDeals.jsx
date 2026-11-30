@@ -344,4 +344,4 @@ const BrandDeals = (props) => {
   );
 };
 
-export default BrandDeals;
+export default React.memo(BrandDeals);

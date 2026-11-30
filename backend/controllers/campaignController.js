@@ -1,9 +1,30 @@
 const Campaign = require('../models/Campaign');
 const BrandProfile = require('../models/BrandProfile');
+const { countWords } = require('../utils/wordLimit');
+
+const MAX_CAMPAIGN_DESC_WORDS = 100;
+const stripPreferredLocation = (text) =>
+  typeof text === 'string' ? text.replace(/\n\nPreferred Location:[\s\S]*$/i, '').trim() : '';
 
 const createCampaign = async (req, res) => {
-  const { title, description, niche, budget, requirements } = req.body;
+  const { 
+    title, 
+    description, 
+    niche, 
+    budget, 
+    requirements,
+    campaignType = 'digital',
+    productRequirement = 'none',
+    productDetails = {}
+  } = req.body;
   try {
+    const coreDescWords = countWords(stripPreferredLocation(description));
+    if (description && coreDescWords > MAX_CAMPAIGN_DESC_WORDS) {
+      return res.status(400).json({
+        message: `Campaign description cannot exceed ${MAX_CAMPAIGN_DESC_WORDS} words (currently ${coreDescWords} words).`
+      });
+    }
+
     const brandProfile = await BrandProfile.findOne({ userId: req.user.id });
     if (!brandProfile) {
       return res.status(404).json({ message: 'Brand profile not found. Please create one first.' });
@@ -16,6 +37,9 @@ const createCampaign = async (req, res) => {
       niche,
       budget,
       requirements,
+      campaignType,
+      productRequirement: campaignType === 'ugc' ? productRequirement : 'none',
+      productDetails: campaignType === 'ugc' && productRequirement === 'physical_shipment' ? productDetails : {},
       status: 'active' // Immediately active, no admin approval needed
     });
     await campaign.save();
@@ -194,7 +218,15 @@ const updateCampaign = async (req, res) => {
     }
 
     if (title !== undefined) campaign.title = title.trim();
-    if (description !== undefined) campaign.description = description.trim();
+    if (description !== undefined) {
+      const coreDescWords = countWords(stripPreferredLocation(description));
+      if (coreDescWords > MAX_CAMPAIGN_DESC_WORDS) {
+        return res.status(400).json({
+          message: `Campaign description cannot exceed ${MAX_CAMPAIGN_DESC_WORDS} words (currently ${coreDescWords} words).`
+        });
+      }
+      campaign.description = description.trim();
+    }
     if (niche !== undefined) campaign.niche = niche;
     if (budget !== undefined) campaign.budget = Number(budget);
     if (requirements !== undefined) {

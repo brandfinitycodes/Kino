@@ -4,13 +4,13 @@ import { useAuth } from '../context/AuthContext';
 import { LogOut, LogIn, UserPlus, Bell, Compass, Users, User, Menu, X, ChevronDown, Search, Command, Plus, ShieldCheck, Sparkles, Briefcase, Building2, LayoutDashboard, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from '../utils/axios';
+import { useNotificationCounts } from '../hooks/useNotifications';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [hasUnread, setHasUnread] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { hasUnread, unreadCount } = useNotificationCounts(user);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -25,42 +25,21 @@ const Navbar = () => {
   const isDashboardRoute = location.pathname.includes('-dashboard');
 
   useEffect(() => {
-    if (user) {
-      const checkNotifications = async () => {
-        try {
-          const res = await axios.get('/notifications');
-          const unreads = res.data.filter(n => !n.read);
-          setHasUnread(unreads.length > 0);
-          setUnreadCount(unreads.length);
-        } catch (err) {
-          console.error(err);
-        }
-      };
-
+    if (user?.role === 'admin') {
       const checkAdminStats = async () => {
         try {
-          if (user.role === 'admin') {
-            const res = await axios.get('/admin/stats');
-            setAdminStats(res.data);
-          }
+          const res = await axios.get('/admin/stats');
+          setAdminStats(res.data);
         } catch (err) {
           console.error(err);
         }
       };
 
-      checkNotifications();
       checkAdminStats();
-
-      const interval = setInterval(() => {
-        checkNotifications();
-        checkAdminStats();
-      }, 30000); // Poll every 30s for live admin badges
-
-      return () => {
-        clearInterval(interval);
-      };
+      const interval = setInterval(checkAdminStats, 60000);
+      return () => clearInterval(interval);
     }
-  }, [user]);
+  }, [user?.role]);
 
   const handleLogout = () => {
     logout();
@@ -68,7 +47,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className={`sticky top-0 z-[100] w-full h-20 bg-white/85 backdrop-blur-xl border-b border-gray-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] flex items-center justify-between px-6 md:px-10 transition-all ${isDashboardRoute ? 'hidden md:flex' : ''}`}>
+    <nav className={`sticky top-0 z-[100] w-full h-20 bg-white/85 border-b border-gray-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] flex items-center justify-between px-6 md:px-10 transition-all ${isDashboardRoute ? 'hidden md:flex' : ''}`}>
       {/* Mobile Hamburger Menu (left-most on mobile) */}
       <button
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -320,7 +299,7 @@ const Navbar = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-[#EA580C]/60 backdrop-blur-sm flex items-start justify-center pt-32"
+            className="fixed inset-0 z-[200] bg-[#EA580C]/60 flex items-start justify-center pt-32"
             onClick={() => setIsSearchOpen(false)}
           >
             <motion.div

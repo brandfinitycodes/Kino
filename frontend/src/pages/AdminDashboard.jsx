@@ -554,7 +554,7 @@ const AdminDashboard = () => {
       setActiveTab={setActiveTab}
     >
       {toast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[9999] bg-gray-900 text-white border border-gray-800 px-6 py-3.5 rounded-2xl text-[13px] font-bold shadow-2xl backdrop-blur-md animate-reveal-up flex items-center gap-3">
+        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[9999] bg-gray-900 text-white border border-gray-800 px-6 py-3.5 rounded-2xl text-[13px] font-bold shadow-2xl animate-reveal-up flex items-center gap-3">
           <Info size={16} className="text-[#EA580C]" />
           {toast}
         </div>
@@ -1829,7 +1829,7 @@ const AdminDashboard = () => {
         {selectedDetails && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60"
             onClick={() => setSelectedDetails(null)}
           >
             <motion.div
@@ -1998,7 +1998,7 @@ const AdminDashboard = () => {
         {confirmModal.show && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 15 }}
@@ -2259,7 +2259,7 @@ const AdminDashboard = () => {
         {selectedKyc && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/60"
             onClick={() => setSelectedKyc(null)}
           >
             <motion.div
@@ -2418,7 +2418,7 @@ const AdminDashboard = () => {
         {showRejectModal && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/60"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 15 }}

@@ -117,7 +117,7 @@ const CampaignListing = () => {
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-10 text-white">
             <div className="max-w-2xl">
               <div className="flex items-center gap-3 mb-4">
-                <span className="px-3 py-1 rounded-full bg-white/20 text-white text-[10px] font-black uppercase tracking-[0.3em] border border-white/30 backdrop-blur-md">
+                <span className="px-3 py-1 rounded-full bg-white/20 text-white text-[10px] font-black uppercase tracking-[0.3em] border border-white/30">
                   Marketplace
                 </span>
                 <Sparkles size={16} className="text-[#00FFcc] animate-pulse" />
@@ -132,7 +132,7 @@ const CampaignListing = () => {
               </p>
             </div>
 
-            <div className="hidden sm:flex items-center gap-4 sm:gap-6 p-5 sm:p-8 rounded-[24px] bg-white/10 backdrop-blur-md border border-white/20 shadow-xl shrink-0">
+            <div className="hidden sm:flex items-center gap-4 sm:gap-6 p-5 sm:p-8 rounded-[24px] bg-white/10 border border-white/20 shadow-xl shrink-0">
               <div className="text-right">
                 <p className="text-[10px] font-black text-white/60 uppercase tracking-widest mb-1">
                   Global Active Missions

@@ -165,7 +165,7 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
       </div>
 
       {/* View Toggle + Filters */}
-      <div className="flex flex-col lg:flex-row justify-between items-center mb-10 gap-6 bg-white/70 backdrop-blur-xl p-3 rounded-[28px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.04)] relative z-20">
+      <div className="flex flex-col lg:flex-row justify-between items-center mb-10 gap-6 bg-white/95 p-3 rounded-[28px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.04)] relative z-20">
         <div className="flex gap-2 w-full lg:w-auto p-1.5 bg-gray-100/50 rounded-2xl border border-white/50 shadow-inner">
           <button onClick={() => setViewMode('feed')} className={`px-8 py-3 rounded-[14px] text-[12px] font-black uppercase tracking-widest transition-all duration-300 flex items-center justify-center sm:justify-start gap-2 flex-1 sm:flex-none ${viewMode === 'feed' ? 'bg-white text-gray-900 shadow-[0_5px_20px_rgba(0,0,0,0.08)] scale-[1.02]' : 'text-gray-500 hover:text-gray-900 hover:bg-white/50'}`}>
             <LayoutDashboard size={16} /> Grid Feed
@@ -219,7 +219,7 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   {/* Brand Pill */}
-                  <div className="absolute top-3 left-3 h-8 px-2.5 rounded-full bg-white/95 backdrop-blur-md border border-white/60 flex items-center gap-1.5 shadow-md overflow-hidden z-10">
+                  <div className="absolute top-3 left-3 h-8 px-2.5 rounded-full bg-white/95 border border-white/60 flex items-center gap-1.5 shadow-md overflow-hidden z-10">
                     {brandLogo ? (
                       <img src={brandLogo} alt={brandName} className="w-4 h-4 rounded-full object-cover shrink-0" />
                     ) : (
@@ -333,7 +333,7 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
               </motion.div>
             );
           }) : (
-            <div className="col-span-full bg-white/50 backdrop-blur-xl border border-white rounded-[40px] flex flex-col items-center justify-center py-24 shadow-[0_15px_40px_rgba(0,0,0,0.03)]">
+            <div className="col-span-full bg-white/95 border border-white rounded-[40px] flex flex-col items-center justify-center py-24 shadow-[0_15px_40px_rgba(0,0,0,0.03)]">
               <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-50 rounded-[24px] rotate-12 flex items-center justify-center mb-8 shadow-sm border border-white">
                 <Briefcase size={40} className="text-gray-400 -rotate-12" />
               </div>
@@ -343,12 +343,12 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
           )}
         </div>
       ) : (
-        <div className="bg-white/80 backdrop-blur-xl p-8 sm:p-12 rounded-[40px] border border-white shadow-[0_20px_60px_rgba(0,0,0,0.04)] min-h-[600px] relative overflow-hidden group">
+        <div className="bg-white/95 p-8 sm:p-12 rounded-[40px] border border-white shadow-[0_20px_60px_rgba(0,0,0,0.04)] min-h-[600px] relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-indigo-200/40 via-purple-200/40 to-fuchsia-200/40 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 pointer-events-none group-hover:scale-110 transition-transform duration-1000" />
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-to-tr from-emerald-200/40 to-teal-200/40 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/4 pointer-events-none group-hover:scale-110 transition-transform duration-1000" />
 
           {/* Calendar Header */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10 relative z-10 bg-white/50 backdrop-blur-md p-4 rounded-[24px] border border-white shadow-sm">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10 relative z-10 bg-white/95 p-4 rounded-[24px] border border-white shadow-sm">
             <div className="flex items-center gap-6">
               <div className="flex gap-2">
                 <button className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-gray-100 hover:border-gray-300 hover:shadow-md text-gray-500 transition-all hover:text-gray-900 hover:-translate-x-0.5">
@@ -362,13 +362,13 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <span className="px-4 py-2 rounded-xl bg-emerald-50/80 backdrop-blur-md text-emerald-700 text-[12px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm flex items-center gap-2">
+              <span className="px-4 py-2 rounded-xl bg-emerald-50/80 text-emerald-700 text-[12px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]" /> {deals.filter(d => d.status === 'completed').length} Completed
               </span>
-              <span className="px-4 py-2 rounded-xl bg-orange-50/80 backdrop-blur-md text-orange-700 text-[12px] font-black uppercase tracking-widest border border-orange-100 shadow-sm flex items-center gap-2">
+              <span className="px-4 py-2 rounded-xl bg-orange-50/80 text-orange-700 text-[12px] font-black uppercase tracking-widest border border-orange-100 shadow-sm flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)] animate-pulse" /> {deals.filter(d => d.status === 'in_progress' || d.status === 'revision_requested').length} Pending
               </span>
-              <span className="px-4 py-2 rounded-xl bg-blue-50/80 backdrop-blur-md text-blue-700 text-[12px] font-black uppercase tracking-widest border border-blue-100 shadow-sm flex items-center gap-2">
+              <span className="px-4 py-2 rounded-xl bg-blue-50/80 text-blue-700 text-[12px] font-black uppercase tracking-widest border border-blue-100 shadow-sm flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]" /> {deals.filter(d => d.status === 'in_review').length} In Review
               </span>
             </div>
@@ -380,7 +380,7 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
               <div key={day} className="text-center font-black text-gray-400 text-[10px] sm:text-[12px] uppercase tracking-[0.2em] pb-2 border-b border-gray-100 mb-2">{day.slice(0, 3)}</div>
             ))}
 
-            <div className="min-h-[120px] sm:min-h-[140px] rounded-[24px] bg-white/20 border border-white/40 p-3 hidden sm:block backdrop-blur-sm"></div>
+            <div className="min-h-[120px] sm:min-h-[140px] rounded-[24px] bg-white/20 border border-white/40 p-3 hidden sm:block"></div>
 
             {Array.from({ length: 30 }).map((_, i) => {
               const dayNum = i + 1;
@@ -391,7 +391,7 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
               const hasReview = dayNum % 12 === 2 && deals.length > 2;
 
               return (
-                <div key={i} className={`min-h-[100px] sm:min-h-[140px] rounded-[24px] p-3 sm:p-4 relative group transition-all duration-300 flex flex-col gap-2 ${isToday ? 'bg-gradient-to-br from-orange-50 to-rose-50 border-2 border-orange-200 shadow-[0_10px_30px_rgba(249,115,22,0.15)] scale-[1.02] z-10' : 'border border-gray-100/50 hover:border-gray-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] bg-white/60 backdrop-blur-md hover:-translate-y-1'}`}>
+                <div key={i} className={`min-h-[100px] sm:min-h-[140px] rounded-[24px] p-3 sm:p-4 relative group transition-all duration-300 flex flex-col gap-2 ${isToday ? 'bg-gradient-to-br from-orange-50 to-rose-50 border-2 border-orange-200 shadow-[0_10px_30px_rgba(249,115,22,0.15)] scale-[1.02] z-10' : 'border border-gray-100/50 hover:border-gray-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.05)] bg-white/95 hover:-translate-y-1'}`}>
 
                   <div className="flex justify-between items-center mb-1">
                     <span className={`text-[14px] sm:text-[16px] font-black ${isToday ? 'text-white bg-gradient-to-r from-orange-500 to-rose-500 w-8 h-8 rounded-full flex items-center justify-center shadow-md' : 'text-gray-400 group-hover:text-gray-900'} transition-colors`}>
@@ -445,4 +445,4 @@ const CreatorDeals = ({ deals, user, onUpdateDeal }) => {
   );
 };
 
-export default CreatorDeals;
+export default React.memo(CreatorDeals);

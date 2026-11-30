@@ -6,6 +6,7 @@ const Otp = require('../models/Otp');
 const sendEmail = require('../utils/sendEmail');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
 
 const register = async (req, res) => {
@@ -319,9 +320,9 @@ const sendOtp = async (req, res) => {
 
     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    await Otp.deleteMany({ email: cleanEmail });
+    await Otp.deleteMany({ email: cleanEmail, purpose: 'signup' });
 
-    const otpDoc = new Otp({ email: cleanEmail, otp: generatedOtp });
+    const otpDoc = new Otp({ email: cleanEmail, otp: generatedOtp, purpose: 'signup' });
     await otpDoc.save();
 
     // Send Real OTP Email via Gmail App Password / SMTP
@@ -359,12 +360,12 @@ const verifyOtp = async (req, res) => {
     const cleanEmail = email.toLowerCase().trim();
     const cleanOtp = otp.toString().trim();
 
-    const record = await Otp.findOne({ email: cleanEmail, otp: cleanOtp });
+    const record = await Otp.findOne({ email: cleanEmail, otp: cleanOtp, purpose: 'signup' });
     if (!record) {
       return res.status(400).json({ message: 'Invalid or expired verification OTP. Please check and try again.' });
     }
 
-    await Otp.deleteMany({ email: cleanEmail });
+    await Otp.deleteMany({ email: cleanEmail, purpose: 'signup' });
 
     res.json({ success: true, message: 'Email verified successfully.' });
   } catch (error) {
@@ -405,6 +406,105 @@ const changePassword = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getMe, googleLogin, googleRegister, sendOtp, verifyOtp, changePassword };
+// Send Password Reset OTP
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: 'Email address is required' });
+  }
+
+  try {
+    const cleanEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: cleanEmail }).select('_id email').lean();
+
+    // Generic 200 response prevents email enumeration
+    if (!user) {
+      return res.json({
+        success: true,
+        message: 'If an account exists with this email, a password reset code has been sent.'
+      });
+    }
+
+    const generatedOtp = crypto.randomInt(100000, 1000000).toString();
+    await Otp.deleteMany({ email: cleanEmail, purpose: 'password_reset' });
+
+    await Otp.create({
+      email: cleanEmail,
+      otp: generatedOtp,
+      purpose: 'password_reset'
+    });
+
+    const emailResult = await sendEmail({
+      to: cleanEmail,
+      subject: `${generatedOtp} is your GrowFox password reset code`,
+      otp: generatedOtp
+    });
+
+    const responseData = {
+      success: true,
+      message: 'If an account exists with this email, a password reset code has been sent.'
+    };
+
+    if (emailResult.simulated) {
+      responseData.devOtp = generatedOtp;
+    }
+
+    res.json(responseData);
+  } catch (error) {
+    console.error('Forgot Password Error:', error);
+    res.status(500).json({ message: 'Failed to send password reset code. Please try again later.' });
+  }
+};
+
+// Verify OTP and Reset Password
+const resetPassword = async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+  if (!email || !otp || !newPassword) {
+    return res.status(400).json({ message: 'Email, 6-digit OTP, and new password are required' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: 'New password must be at least 6 characters' });
+  }
+
+  try {
+    const cleanEmail = email.toLowerCase().trim();
+    const cleanOtp = otp.toString().trim();
+
+    const record = await Otp.findOne({ email: cleanEmail, purpose: 'password_reset' });
+    if (!record) {
+      return res.status(400).json({ message: 'Invalid or expired reset code. Please request a new one.' });
+    }
+
+    if (record.otp !== cleanOtp) {
+      record.attempts = (record.attempts || 0) + 1;
+      if (record.attempts >= 5) {
+        await Otp.deleteMany({ email: cleanEmail, purpose: 'password_reset' });
+        return res.status(400).json({ message: 'Too many failed attempts. Please request a new reset code.' });
+      }
+      await record.save();
+      return res.status(400).json({ message: 'Invalid verification code. Please check and try again.' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      await Otp.deleteMany({ email: cleanEmail, purpose: 'password_reset' });
+      return res.status(404).json({ message: 'User account not found' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+    await user.save();
+
+    await Otp.deleteMany({ email: cleanEmail, purpose: 'password_reset' });
+
+    res.json({ success: true, message: 'Password reset successfully. You can now log in with your new password.' });
+  } catch (error) {
+    console.error('Reset Password Error:', error);
+    res.status(500).json({ message: 'Failed to reset password. Please try again.' });
+  }
+};
+
+module.exports = { register, login, getMe, googleLogin, googleRegister, sendOtp, verifyOtp, changePassword, forgotPassword, resetPassword };
 
 

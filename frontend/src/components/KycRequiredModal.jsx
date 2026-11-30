@@ -45,7 +45,7 @@ const KycRequiredModal = ({ isOpen, onClose, message, kycStatus }) => {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in select-none">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-gray-900/60 animate-fade-in select-none">
       <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white text-center relative max-h-[95vh] overflow-y-auto flex flex-col">
         <button 
           onClick={onClose} 

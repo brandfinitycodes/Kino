@@ -361,7 +361,7 @@ const MobileBrandDashboard = () => {
       <div className="fixed bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-orange-100/40 to-rose-100/40 rounded-full blur-[100px] translate-y-1/4 translate-x-1/4 pointer-events-none z-0"></div>
 
       {/* Mobile Top Header */}
-      <header className="fixed top-0 left-0 right-0 w-full bg-white/95 backdrop-blur-xl z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
+      <header className="fixed top-0 left-0 right-0 w-full bg-white/95 z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
         <Link to="/" className="flex items-center">
           <img
             src="/growfox.png"

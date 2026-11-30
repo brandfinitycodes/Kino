@@ -204,4 +204,4 @@ const BrandBrowseCreators = (props) => {
   );
 };
 
-export default BrandBrowseCreators;
+export default React.memo(BrandBrowseCreators);

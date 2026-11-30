@@ -34,7 +34,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-40 md:hidden transition-all duration-500"
+          className="fixed inset-0 bg-gray-900/40 z-40 md:hidden transition-all duration-500"
         />
       )}
 
@@ -60,7 +60,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
 
       {/* Sidebar */}
       <aside
-        className={`fixed md:sticky md:top-[104px] md:my-6 left-0 h-full md:h-[calc(100vh-128px)] md:ml-6 w-[320px] bg-white/60 backdrop-blur-2xl border border-white p-6 sm:p-8 flex flex-col gap-2 z-50 md:z-30 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] md:translate-x-0 rounded-r-[40px] md:rounded-[40px] shadow-[0_20px_80px_rgba(0,0,0,0.06)] overflow-y-auto ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed md:sticky md:top-[104px] md:my-6 left-0 h-full md:h-[calc(100vh-128px)] md:ml-6 w-[320px] bg-white/95 border border-white p-6 sm:p-8 flex flex-col gap-2 z-50 md:z-30 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] md:translate-x-0 rounded-r-[40px] md:rounded-[40px] shadow-[0_20px_80px_rgba(0,0,0,0.06)] overflow-y-auto ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
         {/* Mobile Close Button */}
@@ -75,7 +75,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
 
         {brandProfile ? (
           <div className="mb-6 mt-4 md:mt-0 flex flex-col gap-3 w-full">
-            <div className="bg-white/80 backdrop-blur-xl rounded-[32px] p-6 border border-white shadow-[0_10px_30px_rgba(0,0,0,0.03)] flex flex-col items-center text-center group relative overflow-hidden transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] hover:-translate-y-1">
+            <div className="bg-white/95 rounded-[32px] p-6 border border-white shadow-[0_10px_30px_rgba(0,0,0,0.03)] flex flex-col items-center text-center group relative overflow-hidden transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.06)] hover:-translate-y-1">
               {/* Decorative Glow */}
               <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:scale-150 transition-transform duration-700"></div>
 
@@ -86,7 +86,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
                   alt="Brand Image"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
                 />
-                <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-all duration-300">
+                <div className="absolute inset-0 bg-gray-900/40 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-all duration-300">
                   <Camera size={18} className="text-white drop-shadow-lg" />
                 </div>
                 <div className="absolute -bottom-1 -right-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full border border-white shadow-md z-20">
@@ -135,7 +135,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
             </div>
           </div>
         ) : creatorProfile ? (
-          <div className="mb-8 mt-8 md:mt-0 flex flex-col items-center text-center bg-white/80 backdrop-blur-xl p-8 rounded-[40px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.04)] relative overflow-hidden group hover:shadow-[0_25px_50px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 flex-shrink-0">
+          <div className="mb-8 mt-8 md:mt-0 flex flex-col items-center text-center bg-white/95 p-8 rounded-[40px] border border-white shadow-[0_15px_40px_rgba(0,0,0,0.04)] relative overflow-hidden group hover:shadow-[0_25px_50px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 flex-shrink-0">
             {/* Glowing orb background */}
             <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-orange-400/10 via-rose-400/10 to-pink-400/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:scale-150 transition-transform duration-1000"></div>
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-blue-400/10 to-indigo-400/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none group-hover:scale-150 transition-transform duration-1000"></div>
@@ -217,7 +217,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
 
               {/* Notification Badge */}
               {(item.count > 0 || item.badge > 0) && (
-                <span className={`relative z-10 px-2.5 py-1 rounded-xl text-[10px] font-black shadow-sm flex items-center justify-center min-w-[28px] ${activeTab === item.id ? 'bg-white/20 text-white backdrop-blur-md border border-white/30' : 'bg-rose-50 text-rose-600 border border-rose-200'}`}>
+                <span className={`relative z-10 px-2.5 py-1 rounded-xl text-[10px] font-black shadow-sm flex items-center justify-center min-w-[28px] ${activeTab === item.id ? 'bg-white/20 text-white border border-white/30' : 'bg-rose-50 text-rose-600 border border-rose-200'}`}>
                   {item.count || item.badge}
                 </span>
               )}
@@ -272,7 +272,7 @@ const DashboardLayout = ({ sidebarItems, activeTab, setActiveTab, children, bran
         >
           {/* KYC Status banner */}
           {user?.role !== 'superadmin' && user?.role !== 'admin' && user?.role !== 'moderator' && user?.role !== 'support' && user?.kycStatus !== 'APPROVED' && (
-            <div className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up ${
+            <div className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up ${
               user?.kycStatus === 'PENDING' || user?.kycStatus === 'UNDER_REVIEW'
                 ? 'bg-blue-500/10 border-blue-500/20 text-blue-700'
                 : user?.kycStatus === 'REJECTED' || user?.kycStatus === 'EXPIRED'

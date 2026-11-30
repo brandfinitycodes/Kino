@@ -124,7 +124,7 @@ const KinoWelcome = ({ onComplete }) => {
           <div className="absolute -inset-6 bg-gradient-to-r from-orange-500/30 via-amber-500/25 to-orange-600/30 blur-3xl rounded-[48px] pointer-events-none" />
 
           {/* Logo Assembly Container (Enlarged Sleek Dark Obsidian Glass Stage with Luminous Glow) */}
-          <div className="relative overflow-hidden flex items-center px-8 py-5 sm:px-12 sm:py-7 md:px-14 md:py-8 rounded-[32px] sm:rounded-[40px] bg-white/[0.05] backdrop-blur-2xl border border-white/15 shadow-[0_0_80px_rgba(234,88,12,0.35),0_30px_70px_rgba(0,0,0,0.85)]">
+          <div className="relative overflow-hidden flex items-center px-8 py-5 sm:px-12 sm:py-7 md:px-14 md:py-8 rounded-[32px] sm:rounded-[40px] bg-white/[0.05] border border-white/15 shadow-[0_0_80px_rgba(234,88,12,0.35),0_30px_70px_rgba(0,0,0,0.85)]">
             
             {/* Shimmer light sweep across the logo */}
             {phase === 'shine' && (

@@ -167,12 +167,12 @@ const Notifications = () => {
       <div className="w-full max-w-4xl relative z-10">
         
         {/* Back Button */}
-        <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-all font-black text-[11px] uppercase tracking-widest w-fit bg-white/50 px-5 py-3 rounded-[16px] backdrop-blur-md shadow-[0_5px_15px_rgba(0,0,0,0.02)] border border-white hover:bg-white hover:shadow-md hover:-translate-y-0.5 mb-6">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-all font-black text-[11px] uppercase tracking-widest w-fit bg-white/95 px-5 py-3 rounded-[16px] shadow-[0_5px_15px_rgba(0,0,0,0.02)] border border-white hover:bg-white hover:shadow-md hover:-translate-y-0.5 mb-6">
           <ArrowLeft size={16} /> Back
         </button>
         
         {/* Header Section */}
-        <div className="bg-white/60 backdrop-blur-2xl rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.04)] border border-white mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden group">
+        <div className="bg-white/95 rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.04)] border border-white mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-indigo-400/10 to-purple-400/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
           
           <div className="flex items-center gap-5 relative z-10">
@@ -217,7 +217,7 @@ const Notifications = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3 }}
-                    className={`group relative p-5 sm:p-6 rounded-[32px] border transition-all duration-500 flex flex-col sm:flex-row items-start gap-5 sm:gap-6 backdrop-blur-xl ${n.read
+                    className={`group relative p-5 sm:p-6 rounded-[32px] border transition-all duration-500 flex flex-col sm:flex-row items-start gap-5 sm:gap-6 ${n.read
                         ? 'bg-white/60 border-white shadow-[0_5px_15px_rgba(0,0,0,0.02)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.04)] hover:bg-white'
                         : 'bg-white/90 border-indigo-100 shadow-[0_10px_30px_rgba(99,102,241,0.08)] hover:shadow-[0_15px_40px_rgba(99,102,241,0.15)] hover:-translate-y-1'
                       }`}
@@ -270,7 +270,7 @@ const Notifications = () => {
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center py-32 px-4 bg-white/60 backdrop-blur-2xl border border-white rounded-[40px] shadow-[0_15px_40px_rgba(0,0,0,0.03)] relative overflow-hidden group"
+                className="flex flex-col items-center justify-center py-32 px-4 bg-white/95 border border-white rounded-[40px] shadow-[0_15px_40px_rgba(0,0,0,0.03)] relative overflow-hidden group"
               >
                 <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover:scale-150 transition-transform duration-1000"></div>
                 <div className="w-24 h-24 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-[32px] shadow-sm border border-emerald-100 flex items-center justify-center mb-8 text-emerald-500 group-hover:-translate-y-2 group-hover:rotate-6 transition-all duration-500">

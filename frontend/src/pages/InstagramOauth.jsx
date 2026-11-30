@@ -55,7 +55,7 @@ const InstagramOauth = () => {
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white/5 backdrop-blur-xl border border-white/10 rounded-[32px] overflow-hidden shadow-2xl p-8 flex flex-col relative z-10"
+        className="w-full max-w-md bg-white/5 border border-white/10 rounded-[32px] overflow-hidden shadow-2xl p-8 flex flex-col relative z-10"
       >
         {/* Header branding */}
         <div className="flex flex-col items-center gap-3 text-center mb-8 pb-6 border-b border-white/10">

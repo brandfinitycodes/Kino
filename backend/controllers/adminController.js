@@ -267,12 +267,31 @@ const getAdminStats = async (req, res) => {
 
 const getAdminUsers = async (req, res) => {
   try {
-    const users = await User.find({ role: { $ne: 'admin' } }).select('-password').sort({ createdAt: -1 }).lean();
-    const userIds = users.map(u => u._id);
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
 
-    const creators = await CreatorProfile.find({ userId: { $in: userIds } }).lean();
-    const brands = await BrandProfile.find({ userId: { $in: userIds } }).lean();
-    const wallets = await Wallet.find({ userId: { $in: userIds } }).lean();
+    const users = await User.find({ role: { $ne: 'admin' } })
+      .select('-password')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const userIds = users.map(u => u._id);
+    if (userIds.length === 0) return res.json([]);
+
+    const [creators, brands, wallets] = await Promise.all([
+      CreatorProfile.find({ userId: { $in: userIds } })
+        .select('userId name profilePicture niche location followerCount instagramProfile.connected')
+        .lean(),
+      BrandProfile.find({ userId: { $in: userIds } })
+        .select('userId businessName logo industry location businessType isVerified')
+        .lean(),
+      Wallet.find({ userId: { $in: userIds } })
+        .select('userId balance fundsSecured')
+        .lean()
+    ]);
 
     const creatorMap = {};
     creators.forEach(c => { creatorMap[c.userId.toString()] = c; });
@@ -357,7 +376,16 @@ const toggleUserVerification = async (req, res) => {
 
 const getAdminCampaigns = async (req, res) => {
   try {
-    const campaigns = await Campaign.find({}).sort({ createdAt: -1 }).populate('brandId');
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
+    const campaigns = await Campaign.find({})
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('brandId', 'businessName logo userId industry location')
+      .lean();
     res.json(campaigns);
   } catch (error) {
     console.error('Error fetching admin campaigns:', error);
@@ -399,23 +427,31 @@ const moderateCampaign = async (req, res) => {
 
 const getAdminDeals = async (req, res) => {
   try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
     const deals = await Deal.find({})
       .sort({ updatedAt: -1 })
-      .limit(100)
+      .skip(skip)
+      .limit(limit)
       .populate({
         path: 'applicationId',
+        select: 'campaignId creatorId status',
         populate: [
           {
             path: 'campaignId',
-            populate: { path: 'brandId' }
+            select: 'title budget niche brandId',
+            populate: { path: 'brandId', select: 'businessName logo userId' }
           },
           {
-            path: 'creatorId'
+            path: 'creatorId',
+            select: 'name profilePicture userId'
           }
         ]
       })
-      .populate('creatorId')
-      .populate('brandId')
+      .populate('creatorId', 'name profilePicture userId niche')
+      .populate('brandId', 'businessName logo userId')
       .lean();
     res.json(deals);
   } catch (error) {
@@ -711,22 +747,32 @@ const getAdminSocialMonitor = async (req, res) => {
 
 const getClearanceQueue = async (req, res) => {
   try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
+    const skip = (page - 1) * limit;
+
     const deals = await Deal.find({ status: { $in: ['disputed', 'pending_clearance'] } })
       .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
       .populate({
         path: 'applicationId',
+        select: 'campaignId creatorId status',
         populate: [
           {
             path: 'campaignId',
-            populate: { path: 'brandId' }
+            select: 'title budget niche brandId',
+            populate: { path: 'brandId', select: 'businessName logo userId' }
           },
           {
-            path: 'creatorId'
+            path: 'creatorId',
+            select: 'name profilePicture userId'
           }
         ]
       })
-      .populate('creatorId')
-      .populate('brandId');
+      .populate('creatorId', 'name profilePicture userId niche')
+      .populate('brandId', 'businessName logo userId')
+      .lean();
     res.json(deals);
   } catch (error) {
     console.error('Error fetching clearance queue:', error);

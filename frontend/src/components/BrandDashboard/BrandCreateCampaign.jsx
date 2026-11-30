@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Wallet, Clock, CheckCircle, Search, Save, Settings, X, Heart, ShieldCheck, Mail, Building, MapPin, Map, Link as LinkIcon, User, FileText, ArrowRight, Check, AlertCircle, ChevronRight, Activity, TrendingUp, CircleDollarSign, ExternalLink, Filter, Briefcase, Eye, Lock, Edit3, Quote, Download, MessageCircle, MoreVertical, PlusCircle, LayoutDashboard, Share2, Filter as FilterIcon, Search as SearchIcon, Copy, Link2, Download as DownloadIcon, Zap, Target, SlidersHorizontal, MessageSquare, Star, Flag, ChevronDown, UploadCloud, Rocket, Info, MoreHorizontal, DollarSign } from 'lucide-react';
+import { Plus, Wallet, Clock, CheckCircle, Search, Save, Settings, X, Heart, ShieldCheck, Mail, Building, MapPin, Map, Link as LinkIcon, User, FileText, ArrowRight, Check, AlertCircle, ChevronRight, Activity, TrendingUp, CircleDollarSign, ExternalLink, Filter, Briefcase, Eye, Lock, Edit3, Quote, Download, MessageCircle, MoreVertical, PlusCircle, LayoutDashboard, Share2, Filter as FilterIcon, Search as SearchIcon, Copy, Link2, Download as DownloadIcon, Zap, Target, SlidersHorizontal, MessageSquare, Star, Flag, ChevronDown, UploadCloud, Rocket, Info, MoreHorizontal, DollarSign, Package, Truck, RotateCcw } from 'lucide-react';
 import Odometer from 'react-odometerjs';
 import 'odometer/themes/odometer-theme-default.css';
+import { countWords, enforceWordLimit } from '../../utils/wordLimit';
 
 const BrandCreateCampaign = (props) => {
   const { 
@@ -68,6 +69,229 @@ const BrandCreateCampaign = (props) => {
                 </div>
               </div>
 
+              {/* SECTION: CAMPAIGN TYPE & UGC LOGISTICS */}
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-2 mb-1 pb-3 border-b border-gray-100">
+                  <div className="w-7 h-7 rounded-lg bg-orange-50 text-[#EA580C] flex items-center justify-center border border-orange-100"><Package size={12} /></div>
+                  <h3 className="font-black text-[13px] uppercase tracking-wider text-gray-900">Collaboration Type & Delivery</h3>
+                </div>
+                
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[12px] font-black text-gray-600">Campaign Model</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setNewCampaign({ ...newCampaign, campaignType: 'digital', productRequirement: 'none' })}
+                        className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
+                          (newCampaign.campaignType || 'digital') === 'digital'
+                            ? 'border-orange-500 bg-orange-50/40 text-gray-900 shadow-sm ring-1 ring-orange-400'
+                            : 'border-gray-200 bg-white hover:border-gray-300 text-gray-600'
+                        }`}
+                      >
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          (newCampaign.campaignType || 'digital') === 'digital' ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-500'
+                        }`}>
+                          <Zap size={16} />
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-black">Digital / Shoutout</p>
+                          <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">No physical products. Instant production clock upon escrow funding.</p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setNewCampaign({ ...newCampaign, campaignType: 'ugc', productRequirement: newCampaign.productRequirement || 'none' })}
+                        className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
+                          newCampaign.campaignType === 'ugc'
+                            ? 'border-orange-500 bg-orange-50/40 text-gray-900 shadow-sm ring-1 ring-orange-400'
+                            : 'border-gray-200 bg-white hover:border-gray-300 text-gray-600'
+                        }`}
+                      >
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          newCampaign.campaignType === 'ugc' ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-500'
+                        }`}>
+                          <Package size={16} />
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-black">UGC Creator Deal</p>
+                          <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">Dedicated UGC creation with optional external product delivery.</p>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* If UGC: Product Requirement Selection */}
+                  {newCampaign.campaignType === 'ugc' && (
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-[11px] font-black uppercase tracking-wider text-gray-700">Does Creator Need a Physical Product to Shoot?</label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <label className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                            (newCampaign.productRequirement || 'none') === 'none'
+                              ? 'bg-white border-orange-500 shadow-xs'
+                              : 'bg-white/60 border-gray-200'
+                          }`}>
+                            <input
+                              type="radio"
+                              name="productReq"
+                              checked={(newCampaign.productRequirement || 'none') === 'none'}
+                              onChange={() => setNewCampaign({ ...newCampaign, productRequirement: 'none' })}
+                              className="mt-0.5 text-orange-600 focus:ring-orange-500"
+                            />
+                            <div>
+                              <p className="text-[12px] font-bold text-gray-900">No Product Needed (Digital UGC / Creator has item)</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Bypasses address sharing & shipping. Deal clock starts right away!</p>
+                            </div>
+                          </label>
+
+                          <label className={`flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer transition-all ${
+                            newCampaign.productRequirement === 'physical_shipment'
+                              ? 'bg-white border-orange-500 shadow-xs'
+                              : 'bg-white/60 border-gray-200'
+                          }`}>
+                            <input
+                              type="radio"
+                              name="productReq"
+                              checked={newCampaign.productRequirement === 'physical_shipment'}
+                              onChange={() => setNewCampaign({ ...newCampaign, productRequirement: 'physical_shipment' })}
+                              className="mt-0.5 text-orange-600 focus:ring-orange-500"
+                            />
+                            <div>
+                              <p className="text-[12px] font-bold text-gray-900">Brand Ships Physical Product</p>
+                              <p className="text-[10px] text-gray-500 mt-0.5">Creator gets parcel first. Shoot timer pauses until delivery confirmed.</p>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Physical Product Fields */}
+                      {newCampaign.productRequirement === 'physical_shipment' && (
+                        <div className="flex flex-col gap-3 pt-3 border-t border-gray-200">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[11px] font-bold text-gray-600">Product Name <span className="text-[#EA580C]">*</span></label>
+                              <input
+                                required
+                                type="text"
+                                placeholder="e.g. Wireless Noise-Cancelling Headphones"
+                                value={newCampaign.productDetails?.productName || ''}
+                                onChange={e => setNewCampaign({
+                                  ...newCampaign,
+                                  productDetails: { ...(newCampaign.productDetails || {}), productName: e.target.value }
+                                })}
+                                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[11px] font-bold text-gray-600">Product Value (₹)</label>
+                              <input
+                                type="number"
+                                placeholder="e.g. 4999"
+                                value={newCampaign.productDetails?.productValue || ''}
+                                onChange={e => setNewCampaign({
+                                  ...newCampaign,
+                                  productDetails: { ...(newCampaign.productDetails || {}), productValue: Number(e.target.value) }
+                                })}
+                                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Returnable Toggle */}
+                          <div className="p-3 bg-white rounded-lg border border-gray-200 flex flex-col gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(newCampaign.productDetails?.requiresReturn)}
+                                onChange={e => setNewCampaign({
+                                  ...newCampaign,
+                                  productDetails: { ...(newCampaign.productDetails || {}), requiresReturn: e.target.checked }
+                                })}
+                                className="rounded text-orange-600 focus:ring-orange-500"
+                              />
+                              <span className="text-[12px] font-black text-gray-900 flex items-center gap-1.5">
+                                <RotateCcw size={13} className="text-orange-600" />
+                                Product Must Be Returned After Shoot (e.g. Sample, Expensive Gadget, Jewelry)
+                              </span>
+                            </label>
+                            <p className="text-[10px] text-gray-500 pl-5 leading-normal">
+                              If checked, escrow coins will be held until the video is approved AND you confirm the returned parcel.
+                            </p>
+
+                            {/* Brand Return Address */}
+                            {newCampaign.productDetails?.requiresReturn && (
+                              <div className="mt-2 pt-2 border-t border-gray-100 flex flex-col gap-2">
+                                <span className="text-[11px] font-bold text-gray-700">Brand's Return Warehouse Address:</span>
+                                <input
+                                  required
+                                  type="text"
+                                  placeholder="Street Address / Building"
+                                  value={newCampaign.productDetails?.returnAddress?.street || ''}
+                                  onChange={e => setNewCampaign({
+                                    ...newCampaign,
+                                    productDetails: {
+                                      ...(newCampaign.productDetails || {}),
+                                      returnAddress: { ...(newCampaign.productDetails?.returnAddress || {}), street: e.target.value }
+                                    }
+                                  })}
+                                  className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                                />
+                                <div className="grid grid-cols-3 gap-2">
+                                  <input
+                                    required
+                                    type="text"
+                                    placeholder="City"
+                                    value={newCampaign.productDetails?.returnAddress?.city || ''}
+                                    onChange={e => setNewCampaign({
+                                      ...newCampaign,
+                                      productDetails: {
+                                        ...(newCampaign.productDetails || {}),
+                                        returnAddress: { ...(newCampaign.productDetails?.returnAddress || {}), city: e.target.value }
+                                      }
+                                    })}
+                                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                                  />
+                                  <input
+                                    required
+                                    type="text"
+                                    placeholder="State"
+                                    value={newCampaign.productDetails?.returnAddress?.state || ''}
+                                    onChange={e => setNewCampaign({
+                                      ...newCampaign,
+                                      productDetails: {
+                                        ...(newCampaign.productDetails || {}),
+                                        returnAddress: { ...(newCampaign.productDetails?.returnAddress || {}), state: e.target.value }
+                                      }
+                                    })}
+                                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                                  />
+                                  <input
+                                    required
+                                    type="text"
+                                    placeholder="Pin Code"
+                                    value={newCampaign.productDetails?.returnAddress?.zip || ''}
+                                    onChange={e => setNewCampaign({
+                                      ...newCampaign,
+                                      productDetails: {
+                                        ...(newCampaign.productDetails || {}),
+                                        returnAddress: { ...(newCampaign.productDetails?.returnAddress || {}), zip: e.target.value }
+                                      }
+                                    })}
+                                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[12px] text-gray-900 outline-none focus:border-gray-400"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* SECTION 2: DELIVERABLES */}
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2 mb-1 pb-3 border-b border-gray-100">
@@ -120,7 +344,19 @@ const BrandCreateCampaign = (props) => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <textarea required placeholder="Describe the creative direction, key talking points, and expectations." value={newCampaign.description} onChange={e => setNewCampaign({ ...newCampaign, description: e.target.value })} className="w-full bg-white border border-gray-200 shadow-sm rounded-xl p-4 text-[13px] text-gray-900 outline-none focus:border-gray-400 hover:border-gray-300 transition-all min-h-[140px] resize-none placeholder:text-gray-400" />
+                  <textarea
+                    required
+                    placeholder="Describe the creative direction, key talking points, and expectations."
+                    value={newCampaign.description}
+                    onChange={e => setNewCampaign({ ...newCampaign, description: enforceWordLimit(e.target.value, 100) })}
+                    className="w-full bg-white border border-gray-200 shadow-sm rounded-xl p-4 text-[13px] text-gray-900 outline-none focus:border-gray-400 hover:border-gray-300 transition-all min-h-[140px] resize-y placeholder:text-gray-400"
+                  />
+                  <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                    <span className="text-gray-400">Maximum 100 words</span>
+                    <span className={countWords(newCampaign.description) >= 100 ? 'text-red-600 font-bold' : countWords(newCampaign.description) >= 85 ? 'text-amber-600 font-bold' : 'text-gray-500'}>
+                      {countWords(newCampaign.description)} / 100 words
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -140,4 +376,4 @@ const BrandCreateCampaign = (props) => {
   );
 };
 
-export default BrandCreateCampaign;
+export default React.memo(BrandCreateCampaign);

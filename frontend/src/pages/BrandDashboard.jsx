@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import axios from '../utils/axios';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
@@ -8,6 +8,7 @@ import BrandBottomNav from '../components/BrandBottomNav';
 import ChatOverlay from '../components/ChatOverlay';
 import KycRequiredModal from '../components/KycRequiredModal';
 import CompleteProfileModal from '../components/CompleteProfileModal';
+import { useNotificationCounts } from '../hooks/useNotifications';
 
 // Modular Views
 import BrandOverview from '../components/BrandDashboard/BrandOverview';
@@ -40,10 +41,10 @@ const BrandDashboard = () => {
   }, [location.search]);
 
   // Wrapper for setActiveTab to also update URL
-  const handleTabChange = (tab) => {
+  const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
     navigate(`/brand-dashboard?tab=${tab}`);
-  };
+  }, [navigate]);
   const [profile, setProfile] = useState(() => ({
     businessName: user?.name || '',
     logo: user?.logo || '',
@@ -62,8 +63,7 @@ const BrandDashboard = () => {
   // Dashboard UI States
   const [createStep, setCreateStep] = useState(1);
   const [activeChatDeal, setActiveChatDeal] = useState(null);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [hasUnread, setHasUnread] = useState(false);
+  const { unreadCount, hasUnread } = useNotificationCounts(user);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [kycModalOpen, setKycModalOpen] = useState(false);
   const [kycModalMessage, setKycModalMessage] = useState('');
@@ -81,60 +81,58 @@ const BrandDashboard = () => {
   const [dealFilter, setDealFilter] = useState('All History');
 
   // Real-time Dates
-  const now = new Date();
-  const currentMonth = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(now);
+  const now = useMemo(() => new Date(), []);
+  const currentMonth = useMemo(() => new Intl.DateTimeFormat('en-US', { month: 'short' }).format(now), [now]);
 
-  const showToast = (text, type = 'success') => {
+  const showToast = useCallback((text, type = 'success') => {
     setMessage({ text, type });
     setTimeout(() => setMessage({ text: '', type: '' }), 3000);
-  };
+  }, []);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     logout();
     navigate('/');
-  };
+  }, [logout, navigate]);
 
   const [wallet, setWallet] = useState(null);
   const [transactions, setTransactions] = useState([]);
   
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
-      // Phase 1: Fetch critical profile, campaigns & deals first to unblock dashboard immediately
-      const [brandRes, campRes, dealsRes] = await Promise.allSettled([
-        axios.get('/brands/me'),
-        axios.get('/campaigns/mine'),
-        axios.get('/deals/user')
-      ]);
+      // Phase 1: Fire primary requests in parallel and unblock dashboard as soon as profile settles
+      const brandPromise = axios.get('/brands/me')
+        .then(res => {
+          if (res?.data) {
+            setProfile(res.data);
+            if (res.data.logo) {
+              setUser(prev => prev ? { ...prev, logo: res.data.logo, name: res.data.businessName } : prev);
+            }
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setLoading(false);
+          setProfileLoaded(true);
+        });
 
-      if (brandRes.status === 'fulfilled' && brandRes.value?.data) {
-        setProfile(brandRes.value.data || profile);
-        if (brandRes.value.data?.logo) {
-          setUser(prev => prev ? { ...prev, logo: brandRes.value.data.logo, name: brandRes.value.data.businessName } : prev);
-        }
-      }
-      if (campRes.status === 'fulfilled' && campRes.value?.data) {
-        setCampaigns(campRes.value.data);
-      }
-      if (dealsRes.status === 'fulfilled' && dealsRes.value?.data) {
-        setDeals(dealsRes.value.data || []);
-      }
+      const campPromise = axios.get('/campaigns/mine')
+        .then(res => {
+          if (res?.data) setCampaigns(res.data);
+        })
+        .catch(() => {});
 
-      // Unblock UI immediately so the user doesn't wait for heavy secondary endpoints
-      setLoading(false);
-      setProfileLoaded(true);
+      const dealsPromise = axios.get('/deals/user')
+        .then(res => {
+          if (res?.data) setDeals(res.data || []);
+        })
+        .catch(() => {});
 
-      // Phase 2: Fetch notifications and KYC status in background
-      Promise.allSettled([
-        axios.get('/notifications').catch(() => ({ data: [] })),
-        axios.get('/kyc/status').catch(() => null)
-      ]).then(results => {
-        if (results[0].status === 'fulfilled' && results[0].value?.data) {
-          const unreads = results[0].value.data.filter(n => !n.read);
-          setHasUnread(unreads.length > 0);
-          setUnreadCount(unreads.length);
-        }
-        if (results[1]?.status === 'fulfilled' && results[1].value?.data) {
-          const kData = results[1].value.data;
+      await Promise.allSettled([brandPromise, campPromise, dealsPromise]);
+
+      // Phase 2: Fetch KYC status in background (notifications handled by shared useNotificationCounts hook)
+      axios.get('/kyc/status').catch(() => null).then(res => {
+        if (res?.data) {
+          const kData = res.data;
           setUser(prev => prev ? {
             ...prev,
             kycStatus: kData.status,
@@ -148,7 +146,7 @@ const BrandDashboard = () => {
       setLoading(false);
       setProfileLoaded(true);
     }
-  };
+  }, [setUser]);
 
   // Tab-by-tab lazy loading: only fetch data for a tab when user navigates to it
   useEffect(() => {
@@ -172,24 +170,6 @@ const BrandDashboard = () => {
   useEffect(() => {
     fetchData();
   }, []);
-
-  useEffect(() => {
-    if (user) {
-      const interval = setInterval(async () => {
-        try {
-          const notifRes = await axios.get("/notifications").catch(() => ({ data: [] }));
-          if (notifRes && notifRes.data) {
-            const unreads = notifRes.data.filter(n => !n.read);
-            setHasUnread(unreads.length > 0);
-            setUnreadCount(unreads.length);
-          }
-        } catch (err) {
-          console.error(err);
-        }
-      }, 30000);
-      return () => clearInterval(interval);
-    }
-  }, [user]);
 
   const isProfileIncomplete = Boolean(
     user && profileLoaded && (
@@ -224,7 +204,7 @@ const BrandDashboard = () => {
     }
   }, [user, profile, profileLoaded, loading, isProfileIncomplete, hasShownKycPrompt]);
 
-  const handleProfileUpdate = async (e) => {
+  const handleProfileUpdate = useCallback(async (e) => {
     e.preventDefault();
     try {
       const res = await axios.post('/brands/profile', profile);
@@ -233,9 +213,9 @@ const BrandDashboard = () => {
     } catch (err) {
       showToast('Failed to update profile.', 'error');
     }
-  };
+  }, [profile, showToast]);
 
-  const handlePostCampaign = async (e) => {
+  const handlePostCampaign = useCallback(async (e) => {
     e.preventDefault();
     if (user?.kycStatus !== 'APPROVED') {
       setKycModalMessage("Identity verification is required before creating campaigns. Complete KYC to continue.");
@@ -243,11 +223,13 @@ const BrandDashboard = () => {
       return;
     }
     try {
+      const trimmedDesc = (newCampaign.description || '').trim();
+      const trimmedLoc = (newCampaign.location || '').trim();
       const formatted = {
         ...newCampaign,
-        description: newCampaign.description 
-          ? `${newCampaign.description}\n\nPreferred Location: ${newCampaign.location}`
-          : `Preferred Location: ${newCampaign.location}`,
+        description: trimmedLoc
+          ? (trimmedDesc ? `${trimmedDesc}\n\nPreferred Location: ${trimmedLoc}` : `Preferred Location: ${trimmedLoc}`)
+          : trimmedDesc,
         requirements: newCampaign.requirements.split(',').map(r => r.trim())
       };
       await axios.post('/campaigns', formatted);
@@ -259,20 +241,20 @@ const BrandDashboard = () => {
     } catch (err) {
       showToast('Error posting campaign.', 'error');
     }
-  };
+  }, [user?.kycStatus, newCampaign, showToast, handleTabChange]);
 
-  if (loading) return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="w-12 h-12 border-4 border-primary-100 border-t-primary-600 rounded-full animate-[spin_0.6s_linear_infinite]"></div>
-    </div>
+  // --- REAL-TIME DASHBOARD CALCULATIONS (Memoized) ---
+  const totalBudgetSpent = useMemo(
+    () => deals.filter(d => d.paymentDetails?.status === 'released').reduce((acc, d) => acc + (d.budget || 0), 0),
+    [deals]
+  );
+  const milestoneCoins = useMemo(
+    () => deals.filter(d => d.paymentDetails?.status === 'funds_secured_held').reduce((acc, d) => acc + (d.budget || 0), 0),
+    [deals]
   );
 
-  // --- REAL-TIME DASHBOARD CALCULATIONS ---
-  const totalBudgetSpent = deals.filter(d => d.paymentDetails?.status === 'released').reduce((acc, d) => acc + (d.budget || 0), 0);
-  const milestoneCoins = deals.filter(d => d.paymentDetails?.status === 'funds_secured_held').reduce((acc, d) => acc + (d.budget || 0), 0);
-
   // Dynamic Chart Data from real Brand database records
-  const generateBrandChartData = () => {
+  const chartData = useMemo(() => {
     const events = [];
 
     deals.forEach(d => {
@@ -289,13 +271,13 @@ const BrandDashboard = () => {
       }
     });
 
-    const now = new Date();
+    const currentNow = new Date();
 
     if (chartTab === 'DAILY') {
-      const currentDayOfWeek = now.getDay();
+      const currentDayOfWeek = currentNow.getDay();
       const distanceToMon = currentDayOfWeek === 0 ? 6 : currentDayOfWeek - 1;
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - distanceToMon);
+      const monday = new Date(currentNow);
+      monday.setDate(currentNow.getDate() - distanceToMon);
       monday.setHours(0, 0, 0, 0);
 
       const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -310,9 +292,9 @@ const BrandDashboard = () => {
     }
 
     if (chartTab === 'WEEKLY') {
-      const currentMonth = now.getMonth();
-      const currentYear = now.getFullYear();
-      const monthEvents = events.filter(e => e.date.getMonth() === currentMonth && e.date.getFullYear() === currentYear);
+      const currentMonthIdx = currentNow.getMonth();
+      const currentYear = currentNow.getFullYear();
+      const monthEvents = events.filter(e => e.date.getMonth() === currentMonthIdx && e.date.getFullYear() === currentYear);
 
       const weeks = [
         { name: 'WK 1', minDay: 1, maxDay: 7 },
@@ -330,7 +312,7 @@ const BrandDashboard = () => {
     }
 
     if (chartTab === 'YEARLY') {
-      const startYear = now.getFullYear() - 4;
+      const startYear = currentNow.getFullYear() - 4;
       const years = Array.from({ length: 5 }, (_, i) => (startYear + i).toString());
 
       return years.map(yr => {
@@ -342,7 +324,7 @@ const BrandDashboard = () => {
     }
 
     // Default: MONTHLY (JAN to DEC for current year)
-    const currentYear = now.getFullYear();
+    const currentYear = currentNow.getFullYear();
     const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     return months.map((monthName, monthIdx) => {
       const monthSum = events
@@ -350,18 +332,24 @@ const BrandDashboard = () => {
         .reduce((sum, e) => sum + e.amount, 0);
       return { name: monthName, earnings: monthSum };
     });
-  };
+  }, [deals, transactions, chartTab]);
 
-  const chartData = generateBrandChartData();
-  const maxEarnings = Math.max(...chartData.map(d => d.earnings)) || 1;
+  const maxEarnings = useMemo(() => Math.max(...chartData.map(d => d.earnings)) || 1, [chartData]);
 
-  const activeDeals = deals.filter(d => ['in_progress', 'in_review', 'revision_requested'].includes(d.status));
-  const pendingReviewDeals = deals.filter(d => d.status === 'in_review');
-  const completedDeals = deals.filter(d => d.status === 'completed');
-  const deliverableCounts = { review: pendingReviewDeals.length, drafts: deals.filter(d => d.status === 'in_progress').length, revisions: deals.filter(d => d.status === 'revision_requested').length, approved: completedDeals.length, total: deals.length || 1 };
+  const activeDeals = useMemo(
+    () => deals.filter(d => ['in_progress', 'in_review', 'revision_requested'].includes(d.status)),
+    [deals]
+  );
+  const deliverableCounts = useMemo(() => {
+    const review = deals.filter(d => d.status === 'in_review').length;
+    const drafts = deals.filter(d => d.status === 'in_progress').length;
+    const revisions = deals.filter(d => d.status === 'revision_requested').length;
+    const approved = deals.filter(d => d.status === 'completed').length;
+    return { review, drafts, revisions, approved, total: deals.length || 1 };
+  }, [deals]);
   const totalDealsChart = deliverableCounts.total;
 
-  const sidebarItems = [
+  const sidebarItems = useMemo(() => [
     { id: 'overview', label: 'Profile Overview', icon: <LayoutDashboard size={20} /> },
     { id: 'browse', label: 'Browse Creators', icon: <Search size={20} /> },
     { id: 'campaigns', label: 'Our Campaigns', icon: <Briefcase size={20} /> },
@@ -369,7 +357,13 @@ const BrandDashboard = () => {
     { id: 'wallet', label: 'Financial Wallet', icon: <Wallet size={20} /> },
     { id: 'create', label: 'Create New Campaign', icon: <Plus size={20} /> },
     { id: 'edit', label: 'Edit Profile', icon: <Save size={20} /> },
-  ];
+  ], []);
+
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="w-12 h-12 border-4 border-primary-100 border-t-primary-600 rounded-full animate-[spin_0.6s_linear_infinite]"></div>
+    </div>
+  );
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC] text-gray-900 font-sans overflow-x-hidden relative">
@@ -378,7 +372,7 @@ const BrandDashboard = () => {
       <div className="fixed bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-orange-100/40 to-rose-100/40 rounded-full blur-[100px] translate-y-1/4 translate-x-1/4 pointer-events-none z-0"></div>
 
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-64 bg-white border-r border-gray-100 z-50">
+      <aside className="hidden md:flex flex-col fixed top-0 md:top-20 left-0 h-screen md:h-[calc(100vh-5rem)] w-64 bg-white border-r border-gray-100 z-40">
         <div className="p-6">
           <Link to="/" className="flex items-center mb-8 hover:opacity-80 transition-opacity">
             <img
@@ -444,7 +438,7 @@ const BrandDashboard = () => {
       </aside>
 
       {/* MOBILE HEADER */}
-      <header className="md:hidden fixed top-0 left-0 right-0 w-full bg-white/95 backdrop-blur-xl z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
+      <header className="md:hidden fixed top-0 left-0 right-0 w-full bg-white/95 z-40 border-b border-gray-100 flex items-center justify-between px-4 py-3.5 shadow-sm max-w-[500px] mx-auto">
         <Link to="/" className="flex items-center">
           <img
             src="/growfox.png"
@@ -530,7 +524,7 @@ const BrandDashboard = () => {
 
           {/* PERSISTENT KYC STATUS BANNERS FOR BRAND */}
           {user && user.kycStatus === 'REJECTED' && (
-            <div className="mb-6 p-4 rounded-2xl border border-red-500/25 bg-red-500/10 text-red-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up">
+            <div className="mb-6 p-4 rounded-2xl border border-red-500/25 bg-red-500/10 text-red-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping shrink-0" />
                 <div>
@@ -555,7 +549,7 @@ const BrandDashboard = () => {
           )}
 
           {user && (user.kycStatus === 'NOT_STARTED' || !user.kycStatus) && !isProfileIncomplete && (
-            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up">
+            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
                 <div>
@@ -580,7 +574,7 @@ const BrandDashboard = () => {
           )}
 
           {user && (user.kycStatus === 'PENDING' || user.kycStatus === 'UNDER_REVIEW') && (
-            <div className="mb-6 p-4 rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up">
+            <div className="mb-6 p-4 rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
                 <div>
@@ -605,7 +599,7 @@ const BrandDashboard = () => {
           )}
 
           {isProfileIncomplete && (
-            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm backdrop-blur-md animate-reveal-up">
+            <div className="mb-6 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm animate-reveal-up">
               <div className="flex items-center gap-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
                 <p className="text-xs font-bold font-display uppercase tracking-wide leading-relaxed">

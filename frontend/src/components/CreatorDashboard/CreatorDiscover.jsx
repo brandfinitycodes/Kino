@@ -212,7 +212,7 @@ const CreatorDiscover = ({
           />
 
           {/* Brand Logo Float with Error Fallback */}
-          <div className="absolute top-4 right-4 w-12 h-12 rounded-[14px] bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center shadow-lg overflow-hidden z-10 group-hover:-translate-y-1 transition-transform">
+          <div className="absolute top-4 right-4 w-12 h-12 rounded-[14px] bg-white/20 border border-white/40 flex items-center justify-center shadow-lg overflow-hidden z-10 group-hover:-translate-y-1 transition-transform">
             {camp.brandId?.logo ? (
               <img
                 src={camp.brandId.logo}
@@ -235,16 +235,16 @@ const CreatorDiscover = ({
 
           {/* Status/Match Badge Float with Tooltip */}
           {hasApplied ? (
-            <div className="absolute top-4 left-4 bg-emerald-500/90 backdrop-blur-md border border-emerald-400 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl z-10 flex items-center gap-1.5 shadow-lg">
+            <div className="absolute top-4 left-4 bg-emerald-500/90 border border-emerald-400 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl z-10 flex items-center gap-1.5 shadow-lg">
               <CheckCircle size={12} /> Applied
             </div>
           ) : (
             <div className="group/tooltip absolute top-4 left-4 z-10">
-              <div className="bg-gradient-to-r from-[#eb4898]/90 to-purple-500/90 backdrop-blur-md border border-white/20 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-lg cursor-help">
+              <div className="bg-gradient-to-r from-[#eb4898]/90 to-purple-500/90 border border-white/20 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-lg cursor-help">
                 <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>{" "}
                 {matchScore}% Match
               </div>
-              <div className="absolute top-full left-0 mt-2 w-48 bg-gray-900/95 backdrop-blur-md text-white text-[10px] font-bold p-4 rounded-2xl opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none shadow-2xl z-20 border border-gray-700 leading-relaxed">
+              <div className="absolute top-full left-0 mt-2 w-48 bg-gray-900/95 text-white text-[10px] font-bold p-4 rounded-2xl opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none shadow-2xl z-20 border border-gray-700 leading-relaxed">
                 Highly aligned with your niche ({camp.niche || camp.category})
                 and current engagement metrics.
               </div>
@@ -271,7 +271,7 @@ const CreatorDiscover = ({
             {/* Save Bookmark */}
             <button
               onClick={(e) => toggleSave(camp._id, e)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all shadow-lg hover:scale-110 mb-1 ${isSaved ? "bg-white text-[#EA580C]" : "bg-white/20 text-white hover:bg-white hover:text-[#EA580C]"}`}
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-lg hover:scale-110 mb-1 ${isSaved ?"bg-white text-[#EA580C]":"bg-white/20 text-white hover:bg-white hover:text-[#EA580C]"}`}
             >
               <Bookmark size={16} className={isSaved ? "fill-current" : ""} />
             </button>
@@ -402,7 +402,7 @@ const CreatorDiscover = ({
       )}
 
       {/* Premium Filter Pills & Advanced Toggle */}
-      <div className="flex flex-col mb-6 sm:mb-12 bg-white/50 backdrop-blur-md p-2.5 sm:p-4 rounded-2xl sm:rounded-[32px] shadow-sm border border-gray-100">
+      <div className="flex flex-col mb-6 sm:mb-12 bg-white/95 p-2.5 sm:p-4 rounded-2xl sm:rounded-[32px] shadow-sm border border-gray-100">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-4">
           <div className="flex gap-1.5 sm:gap-3 overflow-x-auto hide-scrollbar w-full lg:w-auto pb-1 sm:pb-2 lg:pb-0 px-1 sm:px-4 -mx-1 sm:-mx-4 lg:mx-0 lg:px-0 scroll-smooth">
             {filters.map((f, idx) => (
@@ -466,7 +466,7 @@ const CreatorDiscover = ({
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className="bg-white/80 backdrop-blur-md border border-gray-100 rounded-2xl sm:rounded-[24px] p-4 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10 mt-3 sm:mt-6">
+              <div className="bg-white/95 border border-gray-100 rounded-2xl sm:rounded-[24px] p-4 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10 mt-3 sm:mt-6">
                 {/* Budget Slider */}
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-5">
@@ -561,7 +561,7 @@ const CreatorDiscover = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedCampaign(null)}
-              className="absolute inset-0 bg-gray-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-gray-900/60"
             />
 
             <motion.div
@@ -581,7 +581,7 @@ const CreatorDiscover = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent"></div>
 
                 <div className="relative z-10 p-10 h-full flex flex-col justify-end">
-                  <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 rounded-3xl mb-4 shadow-2xl">
+                  <div className="bg-white/10 border border-white/20 p-6 rounded-3xl mb-4 shadow-2xl">
                     <div className="flex items-center gap-4 mb-4">
                       <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                         {selectedCampaign.brandId?.logo ? (
@@ -639,7 +639,7 @@ const CreatorDiscover = ({
                 {/* Close button for mobile */}
                 <button
                   onClick={() => setSelectedCampaign(null)}
-                  className="md:hidden absolute top-6 right-6 w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/30"
+                  className="md:hidden absolute top-6 right-6 w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-white border border-white/30"
                 >
                   <X size={20} />
                 </button>
@@ -796,4 +796,4 @@ const CreatorDiscover = ({
   );
 };
 
-export default CreatorDiscover;
+export default React.memo(CreatorDiscover);

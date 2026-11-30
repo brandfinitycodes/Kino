@@ -257,7 +257,7 @@ const OldHome = () => {
               </div>
 
               {/* Trustpilot Placeholder */}
-              <div className="mt-12 flex items-center justify-center gap-3 bg-white/60 backdrop-blur-sm py-2 px-6 rounded-full w-max mx-auto border border-white shadow-sm">
+              <div className="mt-12 flex items-center justify-center gap-3 bg-white/95 py-2 px-6 rounded-full w-max mx-auto border border-white shadow-sm">
                 <div className="flex items-center gap-1 text-emerald-500 font-bold">
                   <BadgeCheck className="w-5 h-5" />
                   <span className="text-sm">Trustpilot</span>
@@ -445,7 +445,7 @@ const OldHome = () => {
                     <div className="bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-[0_15px_40px_rgba(0,0,0,0.06)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition-all duration-500 h-full flex flex-col">
                       <div className="h-48 relative bg-gradient-to-br from-indigo-50 to-white overflow-hidden border-b border-gray-50">
                         <div className="absolute top-4 right-4 z-10">
-                          <span className="bg-white/80 backdrop-blur-md text-gray-900 shadow-sm text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-gray-100">
+                          <span className="bg-white/95 text-gray-900 shadow-sm text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-gray-100">
                             Priority
                           </span>
                         </div>
@@ -866,7 +866,7 @@ const OldHome = () => {
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 via-transparent to-[#EA580C]/20 opacity-50 group-hover:opacity-100 transition-opacity duration-1000"></div>
 
               <div className="relative z-10">
-                <span className="inline-block px-6 py-2 rounded-full bg-white/10 text-white backdrop-blur-md text-xs font-black tracking-widest uppercase mb-6 sm:mb-10 border border-white/20">
+                <span className="inline-block px-6 py-2 rounded-full bg-white/10 text-white text-xs font-black tracking-widest uppercase mb-6 sm:mb-10 border border-white/20">
                   Global Opportunity
                 </span>
                 <h2 className="text-4xl sm:text-6xl lg:text-7xl font-black font-display text-white mb-6 sm:mb-10 leading-[1.05] tracking-tight">

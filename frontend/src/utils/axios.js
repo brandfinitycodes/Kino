@@ -20,6 +20,7 @@ axiosInstance.interceptors.response.use(
     // 1. Handle expired / invalid session (401 Unauthorized)
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
       // Only redirect if on a protected route to prevent loops
       if (typeof window !== 'undefined' && window.location.pathname.includes('-dashboard')) {
         window.location.href = '/login';

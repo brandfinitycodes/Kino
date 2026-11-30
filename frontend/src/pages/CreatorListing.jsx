@@ -69,7 +69,7 @@ const CreatorListing = () => {
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
             <div className="max-w-2xl">
               <div className="flex items-center gap-3 mb-6">
-                <span className="px-4 py-1.5 rounded-full bg-[#EA580C]/20 text-[#EA580C] text-[10px] font-black uppercase tracking-[0.3em] border border-[#EA580C]/30 backdrop-blur-sm">Talent Pool</span>
+                <span className="px-4 py-1.5 rounded-full bg-[#EA580C]/20 text-[#EA580C] text-[10px] font-black uppercase tracking-[0.3em] border border-[#EA580C]/30">Talent Pool</span>
                 <Sparkles size={16} className="text-white/60 animate-pulse" />
               </div>
               <h1 className="text-5xl sm:text-6xl md:text-7xl font-black font-display mb-6 tracking-tighter leading-none text-white">
@@ -80,7 +80,7 @@ const CreatorListing = () => {
               </p>
             </div>
 
-            <div className="hidden sm:flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] bg-white/10 backdrop-blur-xl border border-white/10 shadow-2xl shrink-0 text-center sm:text-right">
+            <div className="hidden sm:flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] bg-white/10 border border-white/10 shadow-2xl shrink-0 text-center sm:text-right">
               <div>
                 <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1">Curated Professionals</p>
                 <p className="text-5xl font-black text-white tracking-tighter">{totalItems}</p>

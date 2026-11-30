@@ -507,7 +507,7 @@ const BrandOverview = (props) => {
             <div className="bg-gradient-to-br from-gray-900 to-black rounded-[32px] p-8 sm:p-10 shadow-[0_20px_40px_rgba(0,0,0,0.2)] flex flex-col sm:flex-row items-center justify-between relative overflow-hidden group border border-gray-800">
               <div className="absolute top-0 right-0 w-96 h-96 bg-[#EA580C]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none group-hover:bg-[#EA580C]/30 transition-colors duration-700"></div>
               <div className="relative z-10 flex flex-col items-start gap-3 max-w-xl">
-                <span className="bg-[#EA580C]/10 backdrop-blur-md px-3 py-1.5 rounded-lg flex items-center gap-2 text-[10px] font-black text-[#EA580C] uppercase tracking-widest border border-[#EA580C]/20">
+                <span className="bg-[#EA580C]/10 px-3 py-1.5 rounded-lg flex items-center gap-2 text-[10px] font-black text-[#EA580C] uppercase tracking-widest border border-[#EA580C]/20">
                   <FileText size={12} /> Shareable Report
                 </span>
                 <h3 className="font-display font-black text-white text-3xl tracking-tight">Export Professional Brand Report</h3>
@@ -524,4 +524,4 @@ const BrandOverview = (props) => {
   );
 };
 
-export default BrandOverview;
+export default React.memo(BrandOverview);
