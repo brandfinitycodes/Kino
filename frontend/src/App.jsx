@@ -7,6 +7,8 @@ import { SocketProvider } from './context/SocketContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from '@vercel/analytics/react';
 
 // Lazy load page components
 const Home = lazy(() => import('./pages/Home'));
@@ -231,6 +233,8 @@ const App = () => {
                     <Footer />
                   </div>
             </Router>
+            <SpeedInsights />
+            <Analytics />
           </SocketProvider>
         </ThemeProvider>
       </AuthProvider>
