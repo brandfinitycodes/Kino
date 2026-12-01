@@ -6,6 +6,34 @@ const User = require('../models/User');
 const CreatorProfile = require('../models/CreatorProfile');
 const BrandProfile = require('../models/BrandProfile');
 const { imagekit } = require('../middleware/uploadMiddleware');
+const { plainNameSchema, brandNameSchema, phoneSchema, instagramUrlSchema, aadhaarSchema, getZodErrorMessage } = require('../utils/validators');
+
+const validatePersonalInfoInput = (personalInfo, role) => {
+  if (!personalInfo || typeof personalInfo !== 'object') {
+    return 'Personal/Business information is required.';
+  }
+  if (personalInfo.fullName !== undefined && String(personalInfo.fullName).trim() !== '') {
+    const check = plainNameSchema.safeParse(personalInfo.fullName);
+    if (!check.success) return getZodErrorMessage(check.error);
+  }
+  if (personalInfo.companyName !== undefined && String(personalInfo.companyName).trim() !== '') {
+    const check = brandNameSchema.safeParse(personalInfo.companyName);
+    if (!check.success) return getZodErrorMessage(check.error);
+  }
+  if (personalInfo.phone !== undefined && String(personalInfo.phone).trim() !== '') {
+    const check = phoneSchema.safeParse(personalInfo.phone);
+    if (!check.success) return getZodErrorMessage(check.error);
+  }
+  if (role === 'creator' && personalInfo.instagramLink !== undefined && String(personalInfo.instagramLink).trim() !== '') {
+    const check = instagramUrlSchema.safeParse(personalInfo.instagramLink);
+    if (!check.success) return getZodErrorMessage(check.error);
+  }
+  if (role === 'creator' && personalInfo.aadhaarNumber !== undefined && String(personalInfo.aadhaarNumber).trim() !== '') {
+    const check = aadhaarSchema.safeParse(personalInfo.aadhaarNumber);
+    if (!check.success) return getZodErrorMessage(check.error);
+  }
+  return null;
+};
 
 // Initialize KYC profile
 const startKyc = async (req, res) => {
@@ -133,8 +161,9 @@ const uploadSelfie = async (req, res) => {
 const submitKyc = async (req, res) => {
   try {
     const { personalInfo } = req.body;
-    if (!personalInfo) {
-      return res.status(400).json({ message: 'Personal/Business information is required.' });
+    const validationError = validatePersonalInfoInput(personalInfo, req.user?.role);
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
     }
 
     let profile = await KycProfile.findOne({ userId: req.user.id });
@@ -229,8 +258,9 @@ const submitKyc = async (req, res) => {
 const validateKycDetails = async (req, res) => {
   try {
     const { personalInfo } = req.body;
-    if (!personalInfo) {
-      return res.status(400).json({ message: 'Personal/Business information is required.' });
+    const validationError = validatePersonalInfoInput(personalInfo, req.user?.role);
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
     }
 
     const incomingAadhaar = personalInfo.aadhaarNumber;

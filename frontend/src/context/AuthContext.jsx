@@ -73,8 +73,8 @@ export const AuthProvider = ({ children }) => {
     return res.data;
   };
 
-  const register = async (email, password, role, name, businessName) => {
-    const res = await axios.post('/auth/register', { email, password, role, name, businessName });
+  const register = async (email, password, role, name, businessName, phone) => {
+    const res = await axios.post('/auth/register', { email, password, role, name, businessName, phone });
     localStorage.setItem('token', res.data.token);
     setUser(res.data.user);
     return res.data;

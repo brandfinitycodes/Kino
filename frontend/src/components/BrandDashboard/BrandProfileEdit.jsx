@@ -4,6 +4,7 @@ import axios from '../../utils/axios';
 import { useAuth } from '../../context/AuthContext';
 import { countWords, enforceWordLimit } from '../../utils/wordLimit';
 import ForgotPasswordModal from '../ForgotPasswordModal';
+import { brandNameSchema, getZodErrorMessage } from '../../utils/validators';
 import { 
   Edit3, X, Building, MapPin, Globe, ChevronDown, 
   UploadCloud, Lock, Loader2, Sparkles, ShieldCheck, ShieldAlert, AlertTriangle, Clock, CheckCircle, ArrowRight 
@@ -115,8 +116,9 @@ const BrandProfileEdit = ({ profile, setProfile, showToast, setActiveTab, user: 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
-    if (!formData.businessName?.trim()) {
-      if (showToast) showToast('Brand Name is required.', 'error');
+    const brandCheck = brandNameSchema.safeParse(formData.businessName || '');
+    if (!brandCheck.success) {
+      if (showToast) showToast(getZodErrorMessage(brandCheck.error), 'error');
       return;
     }
 

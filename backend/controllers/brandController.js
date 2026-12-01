@@ -1,6 +1,7 @@
 const BrandProfile = require('../models/BrandProfile');
 const { imagekit } = require('../middleware/uploadMiddleware');
 const { countWords } = require('../utils/wordLimit');
+const { brandNameSchema, getZodErrorMessage } = require('../utils/validators');
 
 const mongoose = require('mongoose');
 const MAX_BRAND_DESC_WORDS = 250;
@@ -11,6 +12,12 @@ const updateProfile = async (req, res) => {
     operatingFrom, description, logo, website, preferences 
   } = req.body;
   try {
+    if (businessName !== undefined && String(businessName).trim() !== '') {
+      const brandCheck = brandNameSchema.safeParse(businessName);
+      if (!brandCheck.success) {
+        return res.status(400).json({ message: getZodErrorMessage(brandCheck.error) });
+      }
+    }
     if (description !== undefined && countWords(description) > MAX_BRAND_DESC_WORDS) {
       return res.status(400).json({
         message: `Brand narrative cannot exceed ${MAX_BRAND_DESC_WORDS} words (currently ${countWords(description)} words).`

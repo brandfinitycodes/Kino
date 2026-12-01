@@ -108,29 +108,6 @@ app.get('/', (req, res) => {
   res.send('Influencer Hub API is running...');
 });
 
-// Database Connection
-const { checkAutoReleaseDeals } = require('./controllers/dealController');
-
-mongoose
-  .connect(process.env.MONGODB_URI, {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5000
-  })
-  .then(() => {
-    console.log('Connected to MongoDB Atlas');
-    
-    // Run initial auto-release check and schedule hourly sweeper
-    checkAutoReleaseDeals();
-    setInterval(checkAutoReleaseDeals, 60 * 60 * 1000);
-
-    server.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('Database connection failed:', err.message);
-  });
-
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Error:', err);
@@ -144,3 +121,30 @@ app.use((err, req, res, next) => {
     error: process.env.NODE_ENV === 'development' ? err : {}
   });
 });
+
+// Database Connection (only auto-connect & listen when executed directly)
+if (require.main === module) {
+  const { checkAutoReleaseDeals } = require('./controllers/dealController');
+
+  mongoose
+    .connect(process.env.MONGODB_URI, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000
+    })
+    .then(() => {
+      console.log('Connected to MongoDB Atlas');
+
+      // Run initial auto-release check and schedule hourly sweeper
+      checkAutoReleaseDeals();
+      setInterval(checkAutoReleaseDeals, 60 * 60 * 1000);
+
+      server.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Database connection failed:', err.message);
+    });
+}
+
+module.exports = { app, server };

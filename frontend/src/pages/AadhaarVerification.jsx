@@ -4,6 +4,7 @@ import { FileText, ArrowRight, ShieldCheck, Loader2, Sparkles, Sun, UploadCloud,
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import axios from '../utils/axios';
+import { phoneSchema, aadhaarSchema, instagramUrlSchema, getZodErrorMessage } from '../utils/validators';
 
 const AadhaarVerification = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -42,21 +43,28 @@ const AadhaarVerification = () => {
     e.preventDefault();
     if (loading) return; // Prevent multiple submissions from double clicks
 
-    if (!phoneNumber || phoneNumber.length < 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+    const phoneCheck = phoneSchema.safeParse(phoneNumber);
+    if (!phoneCheck.success) {
+      setError(getZodErrorMessage(phoneCheck.error));
       return;
     }
-    if (!isBrand && aadhaarNumber.replace(/\s/g, '').length !== 12) {
-      setError('Please enter a valid 12-digit Aadhaar number.');
-      return;
+    if (!isBrand) {
+      const aadhaarCheck = aadhaarSchema.safeParse(aadhaarNumber);
+      if (!aadhaarCheck.success) {
+        setError(getZodErrorMessage(aadhaarCheck.error));
+        return;
+      }
     }
     if (!aadhaarFile) {
       setError('Please upload your verification document.');
       return;
     }
-    if (!isBrand && !instagramLink.includes('instagram.com/')) {
-      setError('Please provide a valid Instagram profile link.');
-      return;
+    if (!isBrand) {
+      const instaCheck = instagramUrlSchema.safeParse(instagramLink);
+      if (!instaCheck.success) {
+        setError(getZodErrorMessage(instaCheck.error));
+        return;
+      }
     }
 
     setLoading(true);

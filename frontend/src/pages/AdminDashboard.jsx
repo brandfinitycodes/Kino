@@ -754,7 +754,7 @@ const AdminDashboard = () => {
                         <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">User Profile</th>
                         <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Account Details</th>
                         <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Withdrawable Balance</th>
-                        <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Locked Funds</th>
+                        <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Phone No</th>
                         <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest">Verification</th>
                         <th className="px-6 py-4.5 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Actions</th>
                       </tr>
@@ -797,8 +797,8 @@ const AdminDashboard = () => {
                             </td>
 
                             <td className="px-6 py-5.5">
-                              <span className="text-[14px] font-black text-gray-900">
-                                🪙{(u.wallet?.fundsSecured ?? 0).toLocaleString()}
+                              <span className="text-[13px] font-bold text-gray-800 whitespace-nowrap">
+                                {u.phone || <span className="text-gray-400 font-medium">Not Provided</span>}
                               </span>
                             </td>
 

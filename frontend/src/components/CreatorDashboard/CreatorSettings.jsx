@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import axios from "../../utils/axios";
 import { Link, useNavigate } from "react-router-dom";
 import { countWords, enforceWordLimit } from "../../utils/wordLimit";
+import { plainNameSchema, phoneSchema, aadhaarSchema, instagramUrlSchema, getZodErrorMessage } from "../../utils/validators";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   User, Compass, Briefcase, Wallet, Settings, Bell,
@@ -112,20 +113,23 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
     const cleanPhone = kycPhone.replace(/\D/g, '');
     const cleanAadhaar = kycAadhaar.replace(/\s/g, '');
 
-    if (!cleanPhone || cleanPhone.length < 10) {
-      setKycError('Please enter a valid 10-digit mobile number.');
+    const phoneCheck = phoneSchema.safeParse(cleanPhone);
+    if (!phoneCheck.success) {
+      setKycError(getZodErrorMessage(phoneCheck.error));
       return;
     }
-    if (cleanAadhaar.length !== 12) {
-      setKycError('Please enter a valid 12-digit Aadhaar number.');
+    const aadhaarCheck = aadhaarSchema.safeParse(cleanAadhaar);
+    if (!aadhaarCheck.success) {
+      setKycError(getZodErrorMessage(aadhaarCheck.error));
       return;
     }
     if (!kycDocument) {
       setKycError('Please upload your Aadhaar document (PDF/Image).');
       return;
     }
-    if (!kycInstagram.trim() || !kycInstagram.includes('instagram.com/')) {
-      setKycError('Please enter a valid Instagram profile link (e.g. https://instagram.com/yourhandle).');
+    const instaCheck = instagramUrlSchema.safeParse(kycInstagram);
+    if (!instaCheck.success) {
+      setKycError(getZodErrorMessage(instaCheck.error));
       return;
     }
 
@@ -246,16 +250,18 @@ const CreatorSettings = ({ profile, onSave, onUploadAvatar, isUploading, onLogou
   const handleUpdate = async (e) => {
     e.preventDefault();
 
-    // JS validation for required profile fields
-    if (!formData.name?.trim()) {
+    // Zod validation for Display Name (plain characters & spaces only)
+    const nameCheck = plainNameSchema.safeParse(formData.name || '');
+    if (!nameCheck.success) {
       setActiveChunk('profile');
+      const msg = getZodErrorMessage(nameCheck.error);
       setTimeout(() => {
         const nameInput = document.getElementById('displayName');
         if (nameInput) {
           nameInput.focus();
           nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        alert('Display Name is required.');
+        alert(msg);
       }, 100);
       return;
     }

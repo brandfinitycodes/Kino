@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, Users, Briefcase, AlertCircle, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, User as UserIcon, ShieldCheck, TrendingUp, Zap, DollarSign, Sun, Sparkles, Compass, Loader2 } from 'lucide-react';
+import { Mail, Phone, Lock, Users, Briefcase, AlertCircle, Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, User as UserIcon, ShieldCheck, TrendingUp, Zap, DollarSign, Sun, Sparkles, Compass, Loader2 } from 'lucide-react';
 import { Instagram, Youtube, Twitter } from '../components/SocialIcons';
 import { motion } from 'framer-motion';
 import OtpVerificationModal from '../components/OtpVerificationModal';
+import { plainNameSchema, brandNameSchema, phoneSchema, emailSchema, getZodErrorMessage } from '../utils/validators';
 
 const Register = () => {
   const [step, setStep] = useState(1);
@@ -13,8 +14,11 @@ const Register = () => {
   // Form State
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
+  const [nameError, setNameError] = useState('');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -151,8 +155,27 @@ const Register = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (loading) return;
-    if (emailError || !email) {
-      setError('Please provide a valid email address.');
+
+    const nameCheck = isBrand
+      ? brandNameSchema.safeParse(businessName)
+      : plainNameSchema.safeParse(name);
+    if (!nameCheck.success) {
+      const msg = getZodErrorMessage(nameCheck.error);
+      setNameError(msg);
+      setError(msg);
+      return;
+    }
+
+    const emailCheck = emailSchema.safeParse(email);
+    if (emailError || !emailCheck.success) {
+      setError(emailError || getZodErrorMessage(emailCheck.error));
+      return;
+    }
+    const phoneCheck = phoneSchema.safeParse(phone);
+    if (!phoneCheck.success) {
+      const msg = getZodErrorMessage(phoneCheck.error);
+      setPhoneError(msg);
+      setError(msg);
       return;
     }
     if (password !== confirmPassword) {
@@ -186,7 +209,7 @@ const Register = () => {
       if (pendingRegType === 'GOOGLE' && pendingGoogleCredential) {
         data = await googleRegister(pendingGoogleCredential, roleRef.current);
       } else {
-        data = await register(email, password, role, name, businessName);
+        data = await register(email, password, role, name, businessName, phone.trim());
       }
 
       if (data.user.role === 'admin') {
@@ -365,11 +388,25 @@ const Register = () => {
                     type="text"
                     required
                     value={isBrand ? businessName : name}
-                    onChange={(e) => isBrand ? setBusinessName(e.target.value) : setName(e.target.value)}
-                    className="w-full pl-11 sm:pl-12 pr-4 py-2.5 bg-slate-50/50 border-2 border-slate-100/80 rounded-2xl focus:bg-white outline-none transition-all text-xs sm:text-sm text-slate-900 font-medium placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (isBrand) {
+                        setBusinessName(val);
+                        const check = brandNameSchema.safeParse(val);
+                        setNameError(val && !check.success ? getZodErrorMessage(check.error) : '');
+                      } else {
+                        setName(val);
+                        const check = plainNameSchema.safeParse(val);
+                        setNameError(val && !check.success ? getZodErrorMessage(check.error) : '');
+                      }
+                    }}
+                    className={`w-full pl-11 sm:pl-12 pr-4 py-2.5 bg-slate-50/50 border-2 rounded-2xl focus:bg-white outline-none transition-all text-xs sm:text-sm text-slate-900 font-medium placeholder:text-slate-400 focus:ring-4 ${nameError ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-100/80 focus:border-amber-500 focus:ring-amber-500/10'}`}
                     placeholder={isBrand ? "Acme Corp" : "Jane Doe"}
                   />
                 </div>
+                {nameError && (
+                  <p className="text-[10px] text-red-500 font-bold ml-2 mt-0.5 animate-reveal-up">{nameError}</p>
+                )}
               </div>
 
               {/* Email Field */}
@@ -390,6 +427,36 @@ const Register = () => {
                 </div>
                 {emailError && (
                   <p className="text-[10px] text-red-500 font-bold ml-2 mt-0.5 animate-reveal-up">{emailError}</p>
+                )}
+              </div>
+
+              {/* Phone Number Field */}
+              <div className="flex flex-col gap-0.5 group">
+                <label className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-400 group-focus-within:text-amber-500 transition-colors">
+                  Phone Number
+                </label>
+                <div className="relative">
+                  <Phone className={`absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 transition-colors ${phoneError ? 'text-red-400 group-focus-within:text-red-500' : 'text-slate-400 group-focus-within:text-amber-500'}`} size={16} />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPhone(val);
+                      const digits = val.replace(/\D/g, '');
+                      if (val && (digits.length < 7 || digits.length > 15)) {
+                        setPhoneError('Enter a valid 7–15 digit phone number');
+                      } else {
+                        setPhoneError('');
+                      }
+                    }}
+                    className={`w-full pl-11 sm:pl-12 pr-4 py-2.5 bg-slate-50/50 border-2 rounded-2xl focus:bg-white outline-none transition-all text-xs sm:text-sm text-slate-900 font-medium placeholder:text-slate-400 focus:ring-4 ${phoneError ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-100/80 focus:border-amber-500 focus:ring-amber-500/10'}`}
+                    placeholder="+91 98765 43210"
+                  />
+                </div>
+                {phoneError && (
+                  <p className="text-[10px] text-red-500 font-bold ml-2 mt-0.5 animate-reveal-up">{phoneError}</p>
                 )}
               </div>
 

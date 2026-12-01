@@ -4,6 +4,7 @@ const Deal = require('../models/Deal');
 const Application = require('../models/Application');
 const { imagekit } = require('../middleware/uploadMiddleware');
 const { countWords } = require('../utils/wordLimit');
+const { plainNameSchema, getZodErrorMessage } = require('../utils/validators');
 
 const MAX_CREATOR_BIO_WORDS = 250;
 
@@ -14,6 +15,12 @@ const updateProfile = async (req, res) => {
     payoutDetails, socialLinks, shippingAddress, willNotPromote
   } = req.body;
   try {
+    if (name !== undefined && String(name).trim() !== '') {
+      const nameCheck = plainNameSchema.safeParse(name);
+      if (!nameCheck.success) {
+        return res.status(400).json({ message: getZodErrorMessage(nameCheck.error) });
+      }
+    }
     if (bio !== undefined && countWords(bio) > MAX_CREATOR_BIO_WORDS) {
       return res.status(400).json({
         message: `Professional biography cannot exceed ${MAX_CREATOR_BIO_WORDS} words (currently ${countWords(bio)} words).`

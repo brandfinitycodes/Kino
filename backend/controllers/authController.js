@@ -7,18 +7,47 @@ const sendEmail = require('../utils/sendEmail');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const { plainNameSchema, brandNameSchema, phoneSchema, emailSchema, getZodErrorMessage } = require('../utils/validators');
 
 
 const register = async (req, res) => {
-  const { email, password, role, name, businessName } = req.body;
+  const { email, password, role, name, businessName, phone } = req.body;
   try {
+    const emailCheck = emailSchema.safeParse(email);
+    if (!emailCheck.success) {
+      return res.status(400).json({ message: getZodErrorMessage(emailCheck.error) });
+    }
+
+    if (role === 'creator' && name !== undefined && String(name).trim() !== '') {
+      const nameCheck = plainNameSchema.safeParse(name);
+      if (!nameCheck.success) {
+        return res.status(400).json({ message: getZodErrorMessage(nameCheck.error) });
+      }
+    }
+
+    if (role === 'brand' && businessName !== undefined && String(businessName).trim() !== '') {
+      const brandCheck = brandNameSchema.safeParse(businessName);
+      if (!brandCheck.success) {
+        return res.status(400).json({ message: getZodErrorMessage(brandCheck.error) });
+      }
+    }
+
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
     }
 
+    let cleanPhone = '';
+    if (phone !== undefined && phone !== null && String(phone).trim() !== '') {
+      const phoneCheck = phoneSchema.safeParse(String(phone));
+      if (!phoneCheck.success) {
+        return res.status(400).json({ message: getZodErrorMessage(phoneCheck.error) });
+      }
+      cleanPhone = phoneCheck.data;
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({ email, password: hashedPassword, role });
+    const newUser = new User({ email, password: hashedPassword, role, phone: cleanPhone });
     await newUser.save();
 
     // Auto-create profile based on role
