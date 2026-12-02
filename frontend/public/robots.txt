@@ -25,5 +25,5 @@ Disallow: /instagram-oauth
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://growfox.in/sitemap.xml
+Sitemap: https://growfox.biz/sitemap.xml
 
