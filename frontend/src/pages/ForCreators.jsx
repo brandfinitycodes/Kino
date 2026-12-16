@@ -60,13 +60,13 @@ const ForCreators = () => {
         </div>
 
         {/* Full-Width Light-Orange Rounded Hero Container */}
-        <div className="relative z-20 w-full rounded-[2rem] sm:rounded-[3rem] lg:rounded-[3.5rem] bg-gradient-to-br from-[#FFC48C] via-[#FFB170] to-[#FF9D54] px-6 sm:px-12 lg:px-16 xl:px-24 sm:pt-14  pb-0 lg:pb-6 shadow-xl shadow-orange-500/10">
+        <div className="relative z-20 w-full rounded-[2rem] sm:rounded-[3rem] lg:rounded-[3.5rem] bg-gradient-to-br from-[#FFC48C] via-[#FFB170] to-[#FF9D54] px-5 sm:px-12 lg:px-16 xl:px-24 pt-8 pb-8 sm:pt-14 sm:pb-10 lg:pb-6 shadow-xl shadow-orange-500/10 overflow-hidden lg:overflow-visible">
           {/* Hidden #995ed9 Wavy Doodle Behind Centered Model */}
 
           {/* 3-Column Hero Content Grid */}
-          <div className="relative z-20 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 xl:gap-12 ">
+          <div className="relative z-20 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 xl:gap-12">
             {/* Left Side: Copy + Pill CTA + Creator Trust Pill */}
-            <div className="lg:col-span-4 flex flex-col  space-y-8 lg:space-y-10 pb-2 lg:pb-4">
+            <div className="lg:col-span-4 flex flex-col space-y-0 lg:space-y-10 pb-0 lg:pb-4">
               <div>
                 <img
                   src="/growfox.png"
@@ -77,23 +77,90 @@ const ForCreators = () => {
                 <h1 className="font-display text-3xl sm:text-5xl xl:text-[3.25rem] font-extrabold tracking-[-0.03em] text-white leading-[1.06] drop-shadow-sm mb-4">
                   Profile That Showcase It.
                 </h1>
-                <p className="text-white/90 text-base sm:text-lg leading-relaxed font-medium max-w-md mb-7">
+                <p className="text-white/90 text-base sm:text-lg leading-relaxed font-medium max-w-md mb-6 lg:mb-7">
                   See exact campaign coins upfront, handle physical UGC shipping stress-free, and get paid safely via escrow.
                 </p>
 
+                {/* Desktop CTA */}
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-4 pl-6 pr-2.5 py-2.5 rounded-full bg-white text-[#1C1917] hover:bg-[#1C1917] hover:text-white text-xs sm:text-sm font-black uppercase tracking-wider transition-all shadow-md"
+                  className="hidden lg:inline-flex items-center gap-4 pl-6 pr-2.5 py-2.5 rounded-full bg-white text-[#1C1917] hover:bg-[#1C1917] hover:text-white text-sm font-black uppercase tracking-wider transition-all shadow-md"
                 >
                   <span>Join as Creator</span>
                   <span className="w-10 h-10 rounded-full bg-[#EA580C] text-white flex items-center justify-center">
                     <ArrowRight size={17} />
                   </span>
                 </Link>
+
+                {/* Mobile Split: CTA + Trust Pill + 3 Icons Top-Aligned on Left | Model Close to Left Elements */}
+                <div className="lg:hidden grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-start gap-1">
+                  <div className="flex flex-col items-start gap-4 pb-5 min-w-0">
+                    <Link
+                      to="/register"
+                      className="inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-white text-[#1C1917] hover:bg-[#1C1917] hover:text-white text-[11px] font-black uppercase tracking-wider transition-all shadow-md"
+                    >
+                      <span>Join as Creator</span>
+                      <span className="w-8 h-8 rounded-full bg-[#EA580C] text-white flex items-center justify-center">
+                        <ArrowRight size={14} />
+                      </span>
+                    </Link>
+
+                    {/* Social Proof Pill */}
+                    <div className="inline-flex flex-col gap-2 px-3.5 py-2.5 rounded-2xl bg-white/25 border border-white/35 w-fit">
+                      <div className="flex items-center -space-x-2">
+                        <img src="/creator_avatar_1775540021005.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
+                        <img src="/brand_avatar_1775539904640.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
+                        <img src="/creator.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
+                        <img src="/brand.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
+                      </div>
+                      <div className="flex items-center gap-1.5 text-white">
+                        <Star size={12} className="fill-white text-white shrink-0" />
+                        <span className="text-[10px] font-bold tracking-tight text-white leading-tight">
+                          Built for Micro &amp; Mid Creators
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 3 Mini Feature Icons */}
+                    <div className="flex items-center gap-3.5 text-center text-white pt-1">
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-white">
+                          <Coins size={16} />
+                        </span>
+                        <span className="text-[10px] font-bold leading-tight">
+                          Open<br />Coins
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-white">
+                          <Package size={16} />
+                        </span>
+                        <span className="text-[10px] font-bold leading-tight">
+                          Physical<br />UGC
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-white">
+                          <ShieldCheck size={16} />
+                        </span>
+                        <span className="text-[10px] font-bold leading-tight">
+                          10-Day<br />Escrow
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Larger Mobile Model Placed Close to Left Elements */}
+                  <img
+                    src="/pgenz.png"
+                    alt="Indian content creator on GrowFox"
+                    className="w-full max-w-[165px] sm:max-w-[215px] h-auto self-end justify-self-start -ml-2 sm:-ml-1 relative z-10 -mb-1 object-contain object-bottom select-none drop-shadow-[0_14px_22px_rgba(28,25,23,0.18)] pointer-events-none"
+                  />
+                </div>
               </div>
 
-              {/* Bottom-left Social Proof Pill */}
-              <div className="inline-flex flex-col gap-3 px-5 py-4 rounded-2xl bg-white/25 border border-white/35 w-fit">
+              {/* Desktop Bottom-left Social Proof Pill */}
+              <div className="hidden lg:inline-flex flex-col gap-3 px-5 py-4 rounded-2xl bg-white/25 border border-white/35 w-fit">
                 <div className="flex items-center -space-x-2.5">
                   <img src="/creator_avatar_1775540021005.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
                   <img src="/brand_avatar_1775539904640.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
@@ -109,19 +176,19 @@ const ForCreators = () => {
               </div>
             </div>
 
-            {/* Center Spacer (Model sits centered & overlaps upward into the headline on lg+) */}
-            <div className="lg:col-span-5 relative z-30 flex justify-center items-end order-last lg:order-none min-h-[380px] sm:min-h-[480px] lg:min-h-[540px] xl:min-h-[580px]">
+            {/* Center Spacer (Desktop model sits centered & overlaps upward into the headline on lg+) */}
+            <div className="hidden lg:flex lg:col-span-5 relative z-30 justify-center items-end min-h-[540px] xl:min-h-[580px]">
               <img
                 src="/pgenz.png"
                 alt="Indian content creator on GrowFox"
-                className="w-[300px] sm:w-[390px] lg:w-[470px] xl:w-[520px] max-w-none lg:absolute lg:bottom-[-56px] lg:-top-50 lg:left-1/2 lg:-translate-x-1/2 object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(28,25,23,0.18)] pointer-events-none"
+                className="w-[470px] xl:w-[520px] max-w-none absolute bottom-[-56px] -top-50 left-1/2 -translate-x-1/2 object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(28,25,23,0.18)] pointer-events-none"
               />
             </div>
 
             {/* Right Side: 3 Feature Icons + Featured Creator Profile Card */}
-            <div className="lg:col-span-3 flex flex-col items-start lg:items-end justify-between gap-6 lg:gap-7 pb-4 lg:pb-10">
-              {/* 3 Mini Feature Icons */}
-              <div className="flex items-center gap-6 sm:gap-8 text-center text-white">
+            <div className="lg:col-span-3 flex flex-col items-center lg:items-end justify-between gap-6 lg:gap-7 pb-2 lg:pb-10">
+              {/* Desktop 3 Mini Feature Icons */}
+              <div className="hidden lg:flex items-center gap-6 sm:gap-8 text-center text-white">
                 <div className="flex flex-col items-center gap-2">
                   <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/25 flex items-center justify-center text-white">
                     <Coins size={20} />
@@ -149,8 +216,8 @@ const ForCreators = () => {
               </div>
 
               {/* Featured Creator Profile Card */}
-              <div className="w-full max-w-[270px] sm:max-w-[290px] lg:-translate-y-7 xl:-translate-y-9">
-                <p className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white text-left lg:text-center mb-2">
+              <div className="w-full max-w-[270px] sm:max-w-[290px] relative z-20 lg:-translate-y-7 xl:-translate-y-9">
+                <p className="hidden lg:block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white text-left lg:text-center mb-2">
                   Creator Profile
                 </p>
                 <div className="rounded-3xl bg-white p-4 sm:p-5 shadow-lg shadow-orange-900/10 text-center">
@@ -418,8 +485,8 @@ const ForCreators = () => {
                       type="button"
                       onClick={() => setShowcaseTab(tab)}
                       className={`pb-2.5 text-xs sm:text-sm font-bold transition-colors border-b-2 -mb-px flex items-center gap-1.5 ${showcaseTab === tab
-                          ? 'border-[#EA580C] text-[#EA580C]'
-                          : 'border-transparent text-stone-400 hover:text-stone-700'
+                        ? 'border-[#EA580C] text-[#EA580C]'
+                        : 'border-transparent text-stone-400 hover:text-stone-700'
                         }`}
                     >
                       <span>{tab}</span>
@@ -565,16 +632,14 @@ const ForCreators = () => {
                   className="py-5 sm:py-6 flex items-baseline gap-6 sm:gap-8"
                 >
                   <span
-                    className={`text-xs font-bold tracking-wider tabular-nums ${
-                      step.highlight ? 'text-[#FF8A00]' : 'text-stone-500'
-                    }`}
+                    className={`text-xs font-bold tracking-wider tabular-nums ${step.highlight ? 'text-[#FF8A00]' : 'text-stone-500'
+                      }`}
                   >
                     {step.num}
                   </span>
                   <p
-                    className={`font-display text-xl sm:text-2xl font-bold tracking-tight ${
-                      step.highlight ? 'text-[#FF8A00]' : 'text-white'
-                    }`}
+                    className={`font-display text-xl sm:text-2xl font-bold tracking-tight ${step.highlight ? 'text-[#FF8A00]' : 'text-white'
+                      }`}
                   >
                     {step.text}
                   </p>

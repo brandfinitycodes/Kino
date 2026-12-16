@@ -162,49 +162,49 @@ const ForBrands = () => {
               </button>
             ))}
           </div>
-          <div className='flex space-x-3'>
-            <div className="px-4 py-2 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full sm:w-auto">
+            <div className="px-3.5 py-2.5 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
               <span className="block text-[9px] font-black uppercase tracking-wider text-stone-400">
                 Location
               </span>
-              <span className="text-xs sm:text-sm font-bold text-[#1C1917]">
+              <span className="text-xs sm:text-sm font-bold text-[#1C1917] whitespace-nowrap">
                 {activePreset.location}
               </span>
             </div>
 
-            <div className="px-4 py-2 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
+            <div className="px-3.5 py-2.5 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
               <span className="block text-[9px] font-black uppercase tracking-wider text-stone-400">
                 Budget (Coins)
               </span>
-              <span className="text-xs sm:text-sm font-bold text-[#EA580C]">
+              <span className="text-xs sm:text-sm font-bold text-[#EA580C] whitespace-nowrap">
                 {activePreset.budget}
               </span>
             </div>
 
-            <div className="px-4 py-2 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
+            <div className="px-3.5 py-2.5 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
               <span className="block text-[9px] font-black uppercase tracking-wider text-stone-400">
                 Followers
               </span>
-              <span className="text-xs sm:text-sm font-bold text-[#1C1917]">
+              <span className="text-xs sm:text-sm font-bold text-[#1C1917] whitespace-nowrap">
                 {activePreset.followers}
               </span>
             </div>
 
-            <div className="px-4 py-2 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
+            <div className="px-3.5 py-2.5 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
               <span className="block text-[9px] font-black uppercase tracking-wider text-stone-400">
                 Delivery Time
               </span>
-              <span className="text-xs sm:text-sm font-bold text-[#1C1917]">
+              <span className="text-xs sm:text-sm font-bold text-[#1C1917] whitespace-nowrap">
                 {activePreset.delivery}
               </span>
             </div>
           </div>
         </div>
 
-        {/* 5-Column Staggered Collage (Image 1 Layout + Image 2 Creator Info) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 items-start">
-          {/* Col 1: Tall Vibrant Orange Creator Card + Bottom Amber Spec Card */}
-          <div className="flex flex-col gap-4 sm:gap-5">
+        {/* 5-Column Staggered Collage on Desktop | 3-Column Staggered Collage on Mobile (Col 1 & Col 5 hidden on mobile) */}
+        <div className="grid grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5 items-start">
+          {/* Col 1 (Hidden on mobile): Tall Vibrant Orange Creator Card + Bottom Amber Spec Card */}
+          <div className="hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#FF7A2F] to-[#FF9B54] h-[300px] sm:h-[330px] shadow-md">
               <img
                 src="/progenz.png"
@@ -240,21 +240,21 @@ const ForBrands = () => {
           </div>
 
           {/* Col 2: Tall Mint/Sage Creator Card (Stepped Down) */}
-          <div className="lg:mt-14">
-            <div className="relative rounded-3xl overflow-hidden bg-[#BFE3C0] h-[360px] sm:h-[410px] shadow-md">
+          <div className="mt-6 sm:mt-10 lg:mt-14">
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#BFE3C0] h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
                 src="/malegenz.png"
                 alt={activePreset.creator2.name}
                 className="w-full h-full object-cover object-top"
               />
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
-                <div>
-                  <p className="font-moderustic font-extrabold text-sm text-[#1C1917] leading-tight">
+              <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
+                <div className="min-w-0">
+                  <p className="font-moderustic font-extrabold text-[10px] sm:text-sm text-[#1C1917] leading-tight truncate">
                     {activePreset.creator2.name}
                   </p>
-                  <p className="text-[11px] text-stone-500">{activePreset.creator2.city}</p>
+                  <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">{activePreset.creator2.city}</p>
                 </div>
-                <span className="text-xs font-black text-[#EA580C]">
+                <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
                   {activePreset.creator2.coins}
                 </span>
               </div>
@@ -262,30 +262,30 @@ const ForBrands = () => {
           </div>
 
           {/* Col 3 (Center): Sparkle Mark + Golden Creator Card + Dark Pill CTA */}
-          <div className="flex flex-col items-center gap-5 lg:mt-4">
-            <span className="w-9 h-9 rounded-full text-[#EA580C] flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3 sm:gap-5 lg:mt-4">
+            <span className="hidden lg:flex w-9 h-9 rounded-full text-[#EA580C] items-center justify-center">
             </span>
 
-            <div className="relative w-full rounded-3xl overflow-hidden bg-[#F59E0B] h-[280px] sm:h-[300px] shadow-md">
+            <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F59E0B] h-[175px] sm:h-[260px] lg:h-[300px] shadow-md">
               <img
                 src="/ggenz.png"
                 alt={activePreset.creator3.name}
                 className="w-full h-full object-cover object-top"
               />
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
-                <div>
-                  <p className="font-moderustic font-extrabold text-sm text-[#1C1917] leading-tight">
+              <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
+                <div className="min-w-0">
+                  <p className="font-moderustic font-extrabold text-[10px] sm:text-sm text-[#1C1917] leading-tight truncate">
                     {activePreset.creator3.name}
                   </p>
-                  <p className="text-[11px] text-stone-500">{activePreset.creator3.city}</p>
+                  <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">{activePreset.creator3.city}</p>
                 </div>
-                <span className="text-xs font-black text-[#EA580C]">
+                <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
                   {activePreset.creator3.coins}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-2.5 w-full">
+            <div className="hidden lg:flex flex-col items-center gap-2.5 w-full">
               <Link
                 to="/creators"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1C1917] hover:bg-[#EA580C] text-white text-xs font-black uppercase tracking-wider transition-colors shadow-lg"
@@ -302,29 +302,29 @@ const ForBrands = () => {
           </div>
 
           {/* Col 4: Tall Sky-Blue / Lavender UGC Flow Card (Stepped Down) */}
-          <div className="lg:mt-14">
-            <div className="relative rounded-3xl overflow-hidden bg-[#A5D8F3] h-[360px] sm:h-[410px] shadow-md">
+          <div className="mt-6 sm:mt-10 lg:mt-14">
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#A5D8F3] h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
                 src="/fgenz.png"
                 alt="Watermarked draft review on GrowFox"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
-                <div>
-                  <p className="font-moderustic font-extrabold text-sm text-[#1C1917] leading-tight">
+              <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
+                <div className="min-w-0">
+                  <p className="font-moderustic font-extrabold text-[10px] sm:text-sm text-[#1C1917] leading-tight truncate">
                     Annu
                   </p>
-                  <p className="text-[11px] text-stone-500">Fahion</p>
+                  <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">Fashion</p>
                 </div>
-                <span className="text-xs font-black text-[#EA580C]">
+                <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
                   3,000 coins
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Col 5: Top UGC Physical Product Card + Bottom Dark Escrow Card */}
-          <div className="flex flex-col gap-4 sm:gap-5">
+          {/* Col 5 (Hidden on mobile): Top UGC Physical Product Card + Bottom Dark Escrow Card */}
+          <div className="hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-[#C7E6C5] h-[300px] sm:h-[330px] shadow-md">
               <img
                 src="/foodz.png"
@@ -358,6 +358,22 @@ const ForBrands = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Mobile CTA below 3-column staggered collage */}
+        <div className="lg:hidden flex flex-col items-center gap-2.5 mt-7">
+          <Link
+            to="/creators"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1C1917] hover:bg-[#EA580C] text-white text-xs font-black uppercase tracking-wider transition-colors shadow-lg"
+          >
+            Find My Creators <ArrowUpRight size={15} />
+          </Link>
+          <Link
+            to="/register"
+            className="text-xs font-bold text-stone-600 hover:text-[#EA580C] transition-colors"
+          >
+            or Launch a Campaign →
+          </Link>
         </div>
       </header>
 

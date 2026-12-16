@@ -105,16 +105,18 @@ const Navbar = () => {
               Creators <ChevronDown size={14} className={`transition-transform duration-300 ${activeMenu === 'creators' ? 'rotate-180 text-gray-900' : 'text-gray-400'}`} />
             </Link>
             {activeMenu === 'creators' && (
-              <div className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
-                <Link to="/for-creators" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                  <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
-                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Creators</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">See the full creator journey & payouts.</p></div>
-                </Link>
-                <div className="h-px bg-gray-100 my-1 mx-2"></div>
-                <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><UserPlus size={20} className="text-emerald-600" /></div>
-                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Creator</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Monetize your audience effortlessly.</p></div>
-                </Link>
+              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[340px] z-50">
+                <div className="bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
+                  <Link to="/for-creators" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                    <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
+                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Creators</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">See the full creator journey & payouts.</p></div>
+                  </Link>
+                  <div className="h-px bg-gray-100 my-1 mx-2"></div>
+                  <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><UserPlus size={20} className="text-emerald-600" /></div>
+                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Creator</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Monetize your audience effortlessly.</p></div>
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -123,16 +125,18 @@ const Navbar = () => {
               Brands <ChevronDown size={14} className={`transition-transform duration-300 ${activeMenu === 'brands' ? 'rotate-180 text-gray-900' : 'text-gray-400'}`} />
             </Link>
             {activeMenu === 'brands' && (
-              <div className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
-                <Link to="/for-brands" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                  <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
-                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Brands</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">How brands launch & manage campaigns.</p></div>
-                </Link>
-                <div className="h-px bg-gray-100 my-1 mx-2"></div>
-                <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                  <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Building2 size={20} className="text-blue-600" /></div>
-                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Brand</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Connect with high-impact creators.</p></div>
-                </Link>
+              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[340px] z-50">
+                <div className="bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
+                  <Link to="/for-brands" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                    <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
+                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Brands</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">How brands launch & manage campaigns.</p></div>
+                  </Link>
+                  <div className="h-px bg-gray-100 my-1 mx-2"></div>
+                  <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Building2 size={20} className="text-blue-600" /></div>
+                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Brand</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Connect with high-impact creators.</p></div>
+                  </Link>
+                </div>
               </div>
             )}
           </div>
