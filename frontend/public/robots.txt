@@ -1,6 +1,8 @@
 # Allow Googlebot and all search engine crawlers
 User-agent: *
 Allow: /
+Allow: /for-creators
+Allow: /for-brands
 Allow: /campaigns
 Allow: /creators
 Allow: /brands

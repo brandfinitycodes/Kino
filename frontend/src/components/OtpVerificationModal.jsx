@@ -126,6 +126,7 @@ const OtpVerificationModal = ({ isOpen, onClose, email, onVerificationSuccess, t
           <p className="text-sm text-slate-500 mb-6 leading-relaxed">
             We sent a 6-digit verification code to <br />
             <span className="font-bold text-slate-800">{email}</span>
+            <span className="">If not received, check your spam </span>
           </p>
 
           {error && (

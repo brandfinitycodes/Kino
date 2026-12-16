@@ -7,6 +7,14 @@ import { motion } from 'framer-motion';
 import OtpVerificationModal from '../components/OtpVerificationModal';
 import ForgotPasswordModal from '../components/ForgotPasswordModal';
 
+const ADMIN_ROLES = ['superadmin', 'admin', 'moderator', 'support'];
+
+const getDashboardRoute = (role) => {
+  if (ADMIN_ROLES.includes(role)) return '/admin-dashboard';
+  if (role === 'creator') return '/creator-dashboard';
+  return '/brand-dashboard';
+};
+
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,13 +38,7 @@ const Login = () => {
       setLoading(true);
       setError('');
       const data = await googleLogin(response.credential);
-      if (data.user.role === 'admin') {
-        navigate('/admin-dashboard');
-      } else if (data.user.role === 'creator') {
-        navigate('/creator-dashboard');
-      } else {
-        navigate('/brand-dashboard');
-      }
+      navigate(getDashboardRoute(data.user.role));
     } catch (err) {
       setError(err.response?.data?.message || 'Google authentication failed.');
       setLoading(false);
@@ -49,18 +51,21 @@ const Login = () => {
     setError('');
     try {
       const data = await googleLogin(pendingGoogleCredential);
-      if (data.user.role === 'admin') {
-        navigate('/admin-dashboard');
-      } else if (data.user.role === 'creator') {
-        navigate('/creator-dashboard');
-      } else {
-        navigate('/brand-dashboard');
-      }
+      navigate(getDashboardRoute(data.user.role));
     } catch (err) {
       setError(err.response?.data?.message || 'Google authentication failed after verification.');
       setLoading(false);
     }
   };
+
+  // Prefetch dashboard chunks while user is on /login so post-login redirect renders instantly
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      import('./CreatorDashboard').catch(() => {});
+      import('./BrandDashboard').catch(() => {});
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   React.useEffect(() => {
     let script = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
@@ -121,13 +126,7 @@ const Login = () => {
     setError('');
     try {
       const data = await login(email, password);
-      if (data.user.role === 'admin') {
-        navigate('/admin-dashboard');
-      } else if (data.user.role === 'creator') {
-        navigate('/creator-dashboard');
-      } else {
-        navigate('/brand-dashboard');
-      }
+      navigate(getDashboardRoute(data.user.role));
 
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Check your credentials.');

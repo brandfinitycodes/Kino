@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, LogIn, UserPlus, Bell, Compass, Users, User, Menu, X, ChevronDown, Search, Command, Plus, ShieldCheck, Sparkles, Briefcase, Building2, LayoutDashboard, Settings } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import axios from '../utils/axios';
 import { useNotificationCounts } from '../hooks/useNotifications';
 
@@ -99,73 +98,62 @@ const Navbar = () => {
       </div>
 
       {/* Center Links */}
-      {(!user || (!isAdminRole && user.role !== 'creator' && user.role !== 'brand')) && (
+      {!user && (
         <div className="hidden sm:flex flex-1 items-center justify-center gap-8">
-          <Link to="/campaigns" className="text-[14px] font-bold text-gray-500 hover:text-gray-900 transition-colors">
-            Campaigns
-          </Link>
           <div className="relative" onMouseEnter={() => setActiveMenu('creators')} onMouseLeave={() => setActiveMenu(null)}>
-            <Link to="/creators" className={`text-[14px] font-bold flex items-center gap-1 transition-colors ${location.pathname === '/creators' || activeMenu === 'creators' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
+            <Link to="/for-creators" className={`text-[14px] font-bold flex items-center gap-1 transition-colors ${location.pathname === '/for-creators' || activeMenu === 'creators' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
               Creators <ChevronDown size={14} className={`transition-transform duration-300 ${activeMenu === 'creators' ? 'rotate-180 text-gray-900' : 'text-gray-400'}`} />
             </Link>
-            <AnimatePresence>
-              {activeMenu === 'creators' && (
-                <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }} transition={{ duration: 0.15 }} className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
-                  <Link to="/creators" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Users size={20} className="text-indigo-600" /></div>
-                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Creator Directory</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Find top talent for your campaign.</p></div>
-                  </Link>
-                  <div className="h-px bg-gray-100 my-1 mx-2"></div>
-                  <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><UserPlus size={20} className="text-emerald-600" /></div>
-                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Creator</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Monetize your audience effortlessly.</p></div>
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {activeMenu === 'creators' && (
+              <div className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
+                <Link to="/for-creators" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                  <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
+                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Creators</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">See the full creator journey & payouts.</p></div>
+                </Link>
+                <div className="h-px bg-gray-100 my-1 mx-2"></div>
+                <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><UserPlus size={20} className="text-emerald-600" /></div>
+                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Creator</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Monetize your audience effortlessly.</p></div>
+                </Link>
+              </div>
+            )}
           </div>
           <div className="relative" onMouseEnter={() => setActiveMenu('brands')} onMouseLeave={() => setActiveMenu(null)}>
-            <Link to="/brands" className={`text-[14px] font-bold flex items-center gap-1 transition-colors ${location.pathname === '/brands' || activeMenu === 'brands' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
+            <Link to="/for-brands" className={`text-[14px] font-bold flex items-center gap-1 transition-colors ${location.pathname === '/for-brands' || activeMenu === 'brands' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
               Brands <ChevronDown size={14} className={`transition-transform duration-300 ${activeMenu === 'brands' ? 'rotate-180 text-gray-900' : 'text-gray-400'}`} />
             </Link>
-            <AnimatePresence>
-              {activeMenu === 'brands' && (
-                <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.98 }} transition={{ duration: 0.15 }} className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
-                  <Link to="/brands" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                    <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Briefcase size={20} className="text-[#EA580C]" /></div>
-                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Brand Directory</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Explore exciting brand partnerships.</p></div>
-                  </Link>
-                  <div className="h-px bg-gray-100 my-1 mx-2"></div>
-                  <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Building2 size={20} className="text-blue-600" /></div>
-                    <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Brand</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Connect with high-impact creators.</p></div>
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {activeMenu === 'brands' && (
+              <div className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 w-[340px] bg-white border border-gray-100 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] overflow-hidden p-2">
+                <Link to="/for-brands" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Sparkles size={20} className="text-[#EA580C]" /></div>
+                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">For Brands</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">How brands launch & manage campaigns.</p></div>
+                </Link>
+                <div className="h-px bg-gray-100 my-1 mx-2"></div>
+                <Link to="/register" onClick={() => setActiveMenu(null)} className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent">
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100/50 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"><Building2 size={20} className="text-blue-600" /></div>
+                  <div><h5 className="text-gray-900 font-bold text-[14px] mb-0.5 tracking-tight">Join as Brand</h5><p className="text-gray-500 text-[12px] font-medium leading-tight">Connect with high-impact creators.</p></div>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {user && user.role === 'creator' && !isAdminRole && (
+      {user && !isAdminRole && (
         <div className="hidden sm:flex flex-1 items-center justify-center gap-8">
-          <Link to="/campaigns" className="text-[14px] font-bold text-gray-500 hover:text-gray-900 transition-colors">
+          <Link to="/campaigns" className={`text-[14px] font-bold transition-colors ${location.pathname === '/campaigns' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
             Campaigns
           </Link>
-          <Link to="/brands" className={`text-[14px] font-bold transition-colors ${location.pathname === '/brands' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
-            Brands
-          </Link>
-        </div>
-      )}
-
-      {user && user.role === 'brand' && !isAdminRole && (
-        <div className="hidden sm:flex flex-1 items-center justify-center gap-8">
-          <Link to="/campaigns" className="text-[14px] font-bold text-gray-500 hover:text-gray-900 transition-colors">
-            Campaigns
-          </Link>
-          <Link to="/creators" className={`text-[14px] font-bold transition-colors ${location.pathname === '/creators' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
-            Creators
-          </Link>
+          {user.role !== 'creator' && (
+            <Link to="/creators" className={`text-[14px] font-bold transition-colors ${location.pathname === '/creators' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
+              Creators
+            </Link>
+          )}
+          {user.role !== 'brand' && (
+            <Link to="/brands" className={`text-[14px] font-bold transition-colors ${location.pathname === '/brands' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}>
+              Brands
+            </Link>
+          )}
         </div>
       )}
 
@@ -203,45 +191,37 @@ const Navbar = () => {
                   style={{ display: (user.profilePicture || user.logo) ? 'none' : 'block' }}
                 />
               </button>
-              <AnimatePresence>
-                {isProfileOpen && (
-                  <>
-                    {/* Backdrop to close dropdown on click outside on mobile */}
-                    <div
-                      className="fixed inset-0 z-[190] bg-transparent sm:hidden"
-                      onClick={() => setIsProfileOpen(false)}
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full pt-2 w-[220px] z-[200]"
-                    >
-                      <div className="bg-white border border-gray-100 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.08)] overflow-hidden">
-                        <div className="px-4 py-3.5 border-b border-gray-100/60 bg-gray-50/30">
-                          <p className="text-[14px] font-bold text-gray-900 tracking-tight truncate">{user.name || 'Profile'}</p>
-                          <p className="text-[11px] font-bold text-gray-400 truncate tracking-wide">{user.email}</p>
-                        </div>
-                        <div className="p-1">
-                          <Link to={dashboardPath} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all">
-                            <Compass size={14} /> Dashboard
-                          </Link>
-                          {editProfilePath && (
-                            <Link to={editProfilePath} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all">
-                              <Settings size={14} /> Edit Profile
-                            </Link>
-                          )}
-                          <div className="h-px bg-gray-100/80 my-1 mx-2"></div>
-                          <button onClick={() => { handleLogout(); setIsProfileOpen(false); }} className="w-full text-left flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
-                            <LogOut size={14} /> Logout
-                          </button>
-                        </div>
+              {isProfileOpen && (
+                <>
+                  {/* Backdrop to close dropdown on click outside on mobile */}
+                  <div
+                    className="fixed inset-0 z-[190] bg-transparent sm:hidden"
+                    onClick={() => setIsProfileOpen(false)}
+                  />
+                  <div className="absolute right-0 top-full pt-2 w-[220px] z-[200]">
+                    <div className="bg-white border border-gray-100 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.08)] overflow-hidden">
+                      <div className="px-4 py-3.5 border-b border-gray-100/60 bg-gray-50/30">
+                        <p className="text-[14px] font-bold text-gray-900 tracking-tight truncate">{user.name || 'Profile'}</p>
+                        <p className="text-[11px] font-bold text-gray-400 truncate tracking-wide">{user.email}</p>
                       </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
+                      <div className="p-1">
+                        <Link to={dashboardPath} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all">
+                          <Compass size={14} /> Dashboard
+                        </Link>
+                        {editProfilePath && (
+                          <Link to={editProfilePath} onClick={() => setIsProfileOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all">
+                            <Settings size={14} /> Edit Profile
+                          </Link>
+                        )}
+                        <div className="h-px bg-gray-100/80 my-1 mx-2"></div>
+                        <button onClick={() => { handleLogout(); setIsProfileOpen(false); }} className="w-full text-left flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                          <LogOut size={14} /> Logout
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         ) : (
@@ -255,17 +235,23 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="sm:hidden absolute top-20 left-0 w-full bg-white border-b border-gray-200 shadow-xl overflow-hidden z-[90]">
+      {isMobileMenuOpen && (
+        <div className="sm:hidden absolute top-20 left-0 w-full bg-white border-b border-gray-200 shadow-xl overflow-hidden z-[90]">
             <div className="flex flex-col p-4 gap-2">
-              {(!user || !isAdminRole) && (
+              {!user ? (
+                <>
+                  <Link to="/for-creators" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Sparkles size={16} /> For Creators</Link>
+                  <Link to="/register" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-700 py-2.5 px-4 pl-10 rounded-xl hover:bg-gray-50 flex items-center gap-3"><UserPlus size={15} /> Join as Creator</Link>
+                  <Link to="/for-brands" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Briefcase size={16} /> For Brands</Link>
+                  <Link to="/register" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-700 py-2.5 px-4 pl-10 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Building2 size={15} /> Join as Brand</Link>
+                </>
+              ) : !isAdminRole && (
                 <>
                   <Link to="/campaigns" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Sparkles size={16} /> Campaigns</Link>
-                  {(!user || user.role === 'brand') && (
+                  {user.role !== 'creator' && (
                     <Link to="/creators" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Users size={16} /> Creators</Link>
                   )}
-                  {(!user || user.role === 'creator') && (
+                  {user.role !== 'brand' && (
                     <Link to="/brands" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 flex items-center gap-3"><Briefcase size={16} /> Brands</Link>
                   )}
                 </>
@@ -288,45 +274,35 @@ const Navbar = () => {
                 <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-bold text-gray-900 py-3 px-4 rounded-xl hover:bg-gray-50 border-t border-gray-100 mt-2 flex items-center gap-3"><LogIn size={16} /> Log in</Link>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
       {/* Search Command Modal overlay */}
-      <AnimatePresence>
-        {isSearchOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-[#EA580C]/60 flex items-start justify-center pt-32"
-            onClick={() => setIsSearchOpen(false)}
+      {isSearchOpen && (
+        <div
+          className="fixed inset-0 z-[200] bg-[#EA580C]/60 flex items-start justify-center pt-32"
+          onClick={() => setIsSearchOpen(false)}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="w-full max-w-lg bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -20 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              onClick={e => e.stopPropagation()}
-              className="w-full max-w-lg bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden"
-            >
-              <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
-                <Search size={18} className="text-gray-400" />
-                <input
-                  autoFocus
-                  type="text"
-                  placeholder="Search campaigns, creators..."
-                  className="w-full bg-transparent border-none text-gray-900 outline-none placeholder:text-gray-400 text-sm font-medium"
-                />
-                <button onClick={() => setIsSearchOpen(false)} className="text-[10px] bg-gray-100 border border-gray-200 px-2 py-1 rounded text-gray-500 font-bold hover:text-black transition-colors">ESC</button>
-              </div>
-              <div className="p-4 py-12 text-center bg-gray-50">
-                <p className="text-gray-400 font-medium text-sm">Start typing to search...</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-100">
+              <Search size={18} className="text-gray-400" />
+              <input
+                autoFocus
+                type="text"
+                placeholder="Search campaigns, creators..."
+                className="w-full bg-transparent border-none text-gray-900 outline-none placeholder:text-gray-400 text-sm font-medium"
+              />
+              <button onClick={() => setIsSearchOpen(false)} className="text-[10px] bg-gray-100 border border-gray-200 px-2 py-1 rounded text-gray-500 font-bold hover:text-black transition-colors">ESC</button>
+            </div>
+            <div className="p-4 py-12 text-center bg-gray-50">
+              <p className="text-gray-400 font-medium text-sm">Start typing to search...</p>
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

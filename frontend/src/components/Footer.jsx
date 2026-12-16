@@ -103,6 +103,22 @@ const Footer = () => {
                   Featured Brands
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/for-creators"
+                  className="text-sm text-gray-500 hover:text-[#EA580C] transition-colors font-medium inline-flex items-center gap-1"
+                >
+                  For Creators
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/for-brands"
+                  className="text-sm text-gray-500 hover:text-[#EA580C] transition-colors font-medium inline-flex items-center gap-1"
+                >
+                  For Brands
+                </Link>
+              </li>
             </ul>
           </div>
 

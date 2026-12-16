@@ -242,7 +242,8 @@
 }
 
 .milestone-node-active {
-  @apply bg-primary border-primary scale-125 shadow-[0_0_15px_rgba(204,255,0,0.6)];
+  @apply bg-primary border-primary scale-125;
+  box-shadow: 0 0 15px rgba(204, 255, 0, 0.6);
 }
 
 .milestone-label {
@@ -250,7 +251,8 @@
 }
 
 .pulse-indicator {
-  @apply w-2 h-2 rounded-full bg-tertiary animate-pulse shadow-[0_0_10px_rgba(255,0,255,0.8)];
+  @apply w-2 h-2 rounded-full bg-tertiary animate-pulse;
+  box-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
 }
 
 @keyframes marquee {

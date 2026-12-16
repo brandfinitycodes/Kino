@@ -19,34 +19,34 @@ const CreatorCard = ({ creator }) => {
           <CheckCircle size={20} className="text-emerald-500" />
         </div>
       </div>
-      
+
       <div className="flex flex-col items-center gap-2 mb-4">
         <h3 className="text-xl font-black font-display text-gray-900 tracking-tight group-hover:text-indigo-600 transition-colors line-clamp-1">{creator.name}</h3>
         <div className="flex items-center justify-center flex-wrap gap-2">
-           <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 text-[9px] font-black uppercase tracking-widest shadow-sm">
-             {creator.niche} Expert
-           </span>
-           {creator.location && (
-             <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-gray-50 text-gray-500 border border-gray-100 text-[9px] font-black uppercase tracking-widest shadow-sm">
-                <MapPin size={10} /> {creator.location}
-             </span>
-           )}
+          <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100 text-[9px] font-black uppercase tracking-widest shadow-sm">
+            {creator.niche} Expert
+          </span>
+          {creator.location && (
+            <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-gray-50 text-gray-500 border border-gray-100 text-[9px] font-black uppercase tracking-widest shadow-sm">
+              <MapPin size={10} /> {creator.location}
+            </span>
+          )}
         </div>
       </div>
-      
+
       <p className="text-gray-500 text-xs font-medium leading-relaxed mb-8 line-clamp-3 min-h-12 px-2">
         {creator.bio || 'Professional creator building high-impact digital narratives.'}
       </p>
 
       <div className="w-full pt-6 border-t border-gray-100 flex items-center justify-between gap-4">
         <div className="text-left">
-           <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Audience</p>
-           <p className="text-sm font-black text-gray-900">
-             {creator.followerCount >= 1000 ? (creator.followerCount / 1000).toFixed(1) + 'K' : creator.followerCount || 'Rising'}
-           </p>
+          <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Audience</p>
+          <p className="text-sm font-black text-gray-900">
+            {creator.followerCount >= 1000 ? (creator.followerCount / 1000).toFixed(1) + 'K' : creator.followerCount || 'Rising'}
+          </p>
         </div>
-        <Link 
-          to={`/creators/${creator._id}`} 
+        <Link
+          to={`/creators/${creator._id}`}
           className="px-6 py-3 rounded-xl bg-gray-900 text-white font-black text-[10px] uppercase tracking-widest hover:bg-[#EA580C] hover:text-white transition-all shadow-md flex items-center gap-2"
         >
           Analyze <ExternalLink size={12} />

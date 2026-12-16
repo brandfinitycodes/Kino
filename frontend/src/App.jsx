@@ -10,11 +10,12 @@ import ScrollToTop from './components/ScrollToTop';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 
+import NewHome from './pages/NewHome';
+
 // Lazy load page components
 const Home = lazy(() => import('./pages/Home'));
 const OldHome = lazy(() => import('./pages/OldHome'));
 const NewHomeStatic = lazy(() => import('./pages/NewHomeStatic'));
-const NewHome = lazy(() => import('./pages/NewHome'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const CreatorDashboard = lazy(() => import('./pages/CreatorDashboard'));
@@ -34,6 +35,8 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const CreatorGuidelines = lazy(() => import('./pages/CreatorGuidelines'));
 const BrandHandbook = lazy(() => import('./pages/BrandHandbook'));
+const ForCreators = lazy(() => import('./pages/ForCreators'));
+const ForBrands = lazy(() => import('./pages/ForBrands'));
 
 
 const PageLoader = () => (
@@ -110,6 +113,55 @@ const queryClient = new QueryClient({
   }
 });
 
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    const msg = error?.message || '';
+    const isChunkError =
+      error?.name === 'ChunkLoadError' ||
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed');
+    if (isChunkError && typeof window !== 'undefined') {
+      const reloaded = sessionStorage.getItem('chunkReloaded');
+      if (!reloaded) {
+        sessionStorage.setItem('chunkReloaded', '1');
+        window.location.reload();
+      }
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[70vh] px-6 text-center">
+          <h2 className="font-display text-2xl font-extrabold text-[#1C1917] mb-2">
+            Something went wrong loading this page.
+          </h2>
+          <p className="text-sm text-stone-500 mb-6 max-w-md">
+            A new update may have been deployed or your connection dropped briefly.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Refresh Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const App = () => {
   // Wake up Render free tier backend on initial load
   React.useEffect(() => {
@@ -126,9 +178,10 @@ const App = () => {
               <ScrollToTop />
               <div className="min-h-screen flex flex-col">
                 <Navbar />
-                <main className="grow relative">
-                      <Suspense fallback={<PageLoader />}>
-                        <Routes>
+                <main className="grow relative min-h-[85vh]">
+                  <RouteErrorBoundary>
+                    <Suspense fallback={<PageLoader />}>
+                      <Routes>
                           <Route path="/" element={<NewHome />} />
                           <Route
                             path="/login"
@@ -226,10 +279,13 @@ const App = () => {
                           <Route path="/refund-policy" element={<RefundPolicy />} />
                           <Route path="/creator-guidelines" element={<CreatorGuidelines />} />
                           <Route path="/brand-handbook" element={<BrandHandbook />} />
+                          <Route path="/for-creators" element={<ForCreators />} />
+                          <Route path="/for-brands" element={<ForBrands />} />
 
                         </Routes>
                       </Suspense>
-                    </main>
+                    </RouteErrorBoundary>
+                  </main>
                     <Footer />
                   </div>
             </Router>

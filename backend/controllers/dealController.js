@@ -70,7 +70,7 @@ const createDeal = async (req, res) => {
     const campaign = application.campaignId;
     const isPhysical = campaign?.campaignType === 'ugc' && campaign?.productRequirement === 'physical_shipment';
 
-    const deal = new Deal({ 
+    const deal = new Deal({
       applicationId,
       brandId: campaign?.brandId,
       creatorId: application.creatorId?._id || application.creatorId,
@@ -117,8 +117,8 @@ const createDeal = async (req, res) => {
 };
 
 const createPackageCheckout = async (req, res) => {
-  return res.status(400).json({ 
-    message: 'Direct packages have been discontinued. Please collaborate with creators through campaigns.' 
+  return res.status(400).json({
+    message: 'Direct packages have been discontinued. Please collaborate with creators through campaigns.'
   });
 };
 
@@ -128,7 +128,7 @@ const fundDeal = async (req, res) => {
   const { brandAssetsUrl } = req.body;
   const session = await mongoose.startSession();
   session.startTransaction();
-  
+
   try {
     const deal = await Deal.findById(id).session(session);
     if (!deal) {
@@ -140,7 +140,7 @@ const fundDeal = async (req, res) => {
     if (brandAssetsUrl) {
       deal.brandAssetsUrl = brandAssetsUrl;
     }
-    
+
     // 2. Identify Participants
     let creatorUserId, brandUserId;
     if (deal.brandId) {
@@ -184,8 +184,8 @@ const fundDeal = async (req, res) => {
     if (brandWallet.balance < totalDeduction) {
       await session.abortTransaction();
       session.endSession();
-      return res.status(400).json({ 
-        message: `Insufficient Coins. Required: 🪙${totalDeduction.toLocaleString()} (🪙${deal.budget.toLocaleString()} deal budget + 🪙${platformFee.toLocaleString()} 5% platform charge).` 
+      return res.status(400).json({
+        message: `Insufficient Coins. Required: 🪙${totalDeduction.toLocaleString()} (🪙${deal.budget.toLocaleString()} deal budget + 🪙${platformFee.toLocaleString()} 5% platform charge).`
       });
     }
 
@@ -418,35 +418,35 @@ const resolveDealParticipants = async (deal, session = null) => {
   let brandUserId = null;
 
   if (deal.brandId) {
-    const brand = session 
-      ? await BrandProfile.findById(deal.brandId).session(session) 
+    const brand = session
+      ? await BrandProfile.findById(deal.brandId).session(session)
       : await BrandProfile.findById(deal.brandId);
     brandUserId = brand?.userId;
   }
   if (deal.creatorId) {
-    const creator = session 
-      ? await CreatorProfile.findById(deal.creatorId).session(session) 
+    const creator = session
+      ? await CreatorProfile.findById(deal.creatorId).session(session)
       : await CreatorProfile.findById(deal.creatorId);
     creatorUserId = creator?.userId;
   }
   if ((!creatorUserId || !brandUserId) && deal.applicationId) {
-    const app = session 
-      ? await Application.findById(deal.applicationId).populate('creatorId campaignId').session(session) 
+    const app = session
+      ? await Application.findById(deal.applicationId).populate('creatorId campaignId').session(session)
       : await Application.findById(deal.applicationId).populate('creatorId campaignId');
     if (app) {
       if (!creatorUserId && app.creatorId) {
-        const creator = session 
-          ? await CreatorProfile.findById(app.creatorId._id || app.creatorId).session(session) 
+        const creator = session
+          ? await CreatorProfile.findById(app.creatorId._id || app.creatorId).session(session)
           : await CreatorProfile.findById(app.creatorId._id || app.creatorId);
         creatorUserId = creator?.userId;
       }
       if (!brandUserId && app.campaignId) {
-        const campaign = session 
-          ? await Campaign.findById(app.campaignId._id || app.campaignId).session(session) 
+        const campaign = session
+          ? await Campaign.findById(app.campaignId._id || app.campaignId).session(session)
           : await Campaign.findById(app.campaignId._id || app.campaignId);
         if (campaign?.brandId) {
-          const brand = session 
-            ? await BrandProfile.findById(campaign.brandId).session(session) 
+          const brand = session
+            ? await BrandProfile.findById(campaign.brandId).session(session)
             : await BrandProfile.findById(campaign.brandId);
           brandUserId = brand?.userId;
         }
@@ -459,7 +459,7 @@ const resolveDealParticipants = async (deal, session = null) => {
 const reviewContent = async (req, res) => {
   const { id } = req.params;
   const { action } = req.body; // 'approve' or 'reject'
-  
+
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -470,7 +470,7 @@ const reviewContent = async (req, res) => {
       session.endSession();
       return res.status(404).json({ message: 'Deal not found' });
     }
-    
+
     if (deal.status !== 'in_review') {
       await session.abortTransaction();
       session.endSession();
@@ -698,7 +698,7 @@ const confirmProductReceived = async (req, res) => {
     if (!deal.shippingDetails) deal.shippingDetails = {};
     if (!deal.shippingDetails.forwardShipment) deal.shippingDetails.forwardShipment = {};
     deal.shippingDetails.forwardShipment.receivedAt = new Date();
-    
+
     // Now start the deal timer!
     deal.status = 'in_progress';
     const shootDays = 5; // default 5 days
@@ -1141,8 +1141,8 @@ const fileDispute = async (req, res) => {
     }
 
     const isDeliverableSubmitted = Boolean(
-      deal.contentUrl || 
-      deal.submittedAt || 
+      deal.contentUrl ||
+      deal.submittedAt ||
       ['in_review', 'revision_requested', 'pending_clearance'].includes(deal.status)
     );
     if (!isDeliverableSubmitted) {
@@ -1306,8 +1306,8 @@ const cancelDeal = async (req, res) => {
     if (!cancellableStatuses.includes(deal.status)) {
       await session.abortTransaction();
       session.endSession();
-      return res.status(400).json({ 
-        message: `Cannot cancel deal in '${deal.status}' status. Only pending_payment, in_progress, or paused deals can be cancelled.` 
+      return res.status(400).json({
+        message: `Cannot cancel deal in '${deal.status}' status. Only pending_payment, in_progress, or paused deals can be cancelled.`
       });
     }
 
