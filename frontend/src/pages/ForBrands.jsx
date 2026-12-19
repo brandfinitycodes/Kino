@@ -1,38 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { ArrowRight, ArrowUpRight, Coins, Package, Play, Plus, RotateCcw, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 
 const heroCategories = {
   Beauty: {
-    budget: '3,000–7,500 Coins',
+    budget: '3,000–7,500 ',
     location: 'Delhi NCR',
     followers: '10k–100k',
     delivery: '≤5 Days',
-    creator1: { name: 'Ananya P.', city: 'UGC', coins: '2,000 Coins' },
-    creator2: { name: 'Ajay A.', city: 'Tech', coins: '1,000 Coins' },
-    creator3: { name: 'Trisha C.', city: 'Lifestyle', coins: '5,500 Coins' }
+    creator1: { name: 'Ananya P.', city: 'UGC' },
+    creator2: { name: 'Ajay A.', city: 'Tech' },
+    creator3: { name: 'Trisha C.', city: 'Lifestyle' }
   },
   Fashion: {
-    budget: '4,000–9,000 Coins',
+    budget: '4,000–9,000 ',
     location: 'Mumbai',
     followers: '15k–120k',
     delivery: '≤6 Days',
-    creator1: { name: 'Riya K.', city: 'Mumbai', coins: '3,500 Coins' },
-    creator2: { name: 'Meera N.', city: 'Pune', coins: '2,500 Coins' },
-    creator3: { name: 'Tara S.', city: 'Bengaluru', coins: '6,000 Coins' }
+    creator1: { name: 'Riya K.', city: 'Mumbai' },
+    creator2: { name: 'Meera N.', city: 'Pune' },
+    creator3: { name: 'Tara S.', city: 'Bengaluru' }
   },
   Tech: {
-    budget: '5,000–12,000 Coins',
+    budget: '5,000–12,000 ',
     location: 'Bengaluru',
     followers: '10k–85k',
     delivery: '≤5 Days',
-    creator1: { name: 'Aarav M.', city: 'Bengaluru', coins: '4,500 Coins' },
-    creator2: { name: 'Kabir D.', city: 'Noida', coins: '3,000 Coins' },
-    creator3: { name: 'Devika R.', city: 'Hyderabad', coins: '7,500 Coins' }
+    creator1: { name: 'Aarav M.', city: 'Bengaluru' },
+    creator2: { name: 'Kabir D.', city: 'Noida' },
+    creator3: { name: 'Devika R.', city: 'Hyderabad' }
   }
 };
 
 const ForBrands = () => {
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('Beauty');
   const [campaignModel, setCampaignModel] = useState('ugc');
   const [needsProduct, setNeedsProduct] = useState(true);
@@ -48,16 +50,16 @@ const ForBrands = () => {
       deals: '6 Verified Deals',
       niche: 'Skincare & Beauty UGC',
       pitch: '“I can shoot a crisp 30s daylight hook + texture close-up reel within 4 days of receiving the parcel.”',
-      work: ['/portfolio-skincare.jpg', '/portfolio-unboxing.jpg']
+      work: ['/portfolio-skincare.jpeg', '/portfolio-unboxing.jpeg']
     },
     {
       name: 'Ananya Sharma',
-      avatar: '/creator_avatar_1775540021005.png',
+      avatar: '/procard.png',
       stats: '24K · 5.2% Eng.',
       deals: '4 Verified Deals',
       niche: 'Lifestyle & Routine Reels',
       pitch: '“Happy to deliver both a Hindi/English voiceover cut and raw B-roll hooks for your ad testing.”',
-      work: ['/portfolio-lifestyle.jpg', '/portfolio-skincare.jpg']
+      work: ['/portfolio-lifestyle.jpeg', '/portfolio-skincare.jpeg']
     },
     {
       name: 'Meera Nair',
@@ -65,28 +67,74 @@ const ForBrands = () => {
       stats: '18.5K · 4.5% Eng.',
       deals: '3 Verified Deals',
       niche: 'Tech & Unboxing UGC',
-      pitch: '“Clean studio lighting setup ready—can send the watermarked preview in 72 hours.”',
-      work: ['/portfolio-studio.jpg', '/portfolio-unboxing.jpg']
+      pitch: '“Clean studio lighting setup ready can send the watermarked preview in 72 hours.”',
+      work: ['/portfolio-studio.jpeg', '/portfolio-unboxing.jpeg']
     }
   ];
 
   useEffect(() => {
-    document.title = 'For Brands — Hire Micro & Mid-Range Creators & Ship UGC Safely | GrowFox';
+    document.title = 'For Brands | Hire Micro & Mid-Range Creators & Ship UGC Safely | GrowFox';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Launch transparent Digital and physical-product UGC campaigns with verified micro & mid-range creators, escrow protection, and watermarked draft reviews on GrowFox.'
+        'Launch transparent Digital and physical-product UGC campaigns with verified micro & mid-range creators, fund lock protection, and watermarked draft reviews on GrowFox.'
       );
     }
   }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] font-sans selection:bg-orange-100 selection:text-[#EA580C]">
+      <style>{`
+        @keyframes brandHeroFade {
+          0% {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes brandCardRise {
+          0% {
+            opacity: 0;
+            transform: translateY(36px) scale(0.95);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        .brand-hero-fade {
+          animation: brandHeroFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .brand-hero-fade-delay {
+          animation: brandHeroFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+        }
+        .brand-col-center {
+          animation: brandCardRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+        .brand-col-mid {
+          animation: brandCardRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+        }
+        .brand-col-outer {
+          animation: brandCardRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .brand-hero-fade,
+          .brand-hero-fade-delay,
+          .brand-col-center,
+          .brand-col-mid,
+          .brand-col-outer {
+            animation: none;
+          }
+        }
+      `}</style>
       {/* 1. Editorial Hero (5-Column Staggered Collage + Creator Discovery Info) */}
       <header className="max-w-[1380px] mx-auto px-4 sm:px-8 pt-8 pb-16 sm:pt-12 sm:pb-24">
         {/* Top Row: Circular Play Badge + Centered 2-Line Headline + Avatar Stack */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 sm:mb-10">
+        <div className="brand-hero-fade flex flex-col md:flex-row items-center justify-between gap-6 mb-8 sm:mb-10">
           {/* Left: Circular Rotating Text Badge */}
           <a
             href="#brand-flow"
@@ -122,7 +170,7 @@ const ForBrands = () => {
 
           {/* Right: Overlapping Creator Avatars + Plus */}
           <Link
-            to="/creators"
+            to={user ? '/creators' : '/register'}
             className="flex items-center -space-x-2.5 shrink-0 group"
             title="Explore verified creators"
           >
@@ -143,7 +191,7 @@ const ForBrands = () => {
         </div>
 
         {/* Interactive Discovery Spec Strip (from Image 2 Info) */}
-        <div className="max-w-5xl mx-auto mb-10 sm:mb-0 flex flex-col items-center justify-center gap-2.5 sm:gap-3">
+        <div className="brand-hero-fade-delay max-w-5xl mx-auto mb-10 sm:mb-0 flex flex-col items-center justify-center gap-2.5 sm:gap-3">
           <div className="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#1C1917]/15 bg-white shadow-xs">
             <span className="text-[10px] font-black uppercase tracking-wider text-stone-400 mr-1">
               Category
@@ -174,7 +222,7 @@ const ForBrands = () => {
 
             <div className="px-3.5 py-2.5 rounded-2xl border border-[#1C1917]/15 bg-white text-left">
               <span className="block text-[9px] font-black uppercase tracking-wider text-stone-400">
-                Budget (Coins)
+                Budget
               </span>
               <span className="text-xs sm:text-sm font-bold text-[#EA580C] whitespace-nowrap">
                 {activePreset.budget}
@@ -204,7 +252,7 @@ const ForBrands = () => {
         {/* 5-Column Staggered Collage on Desktop | 3-Column Staggered Collage on Mobile (Col 1 & Col 5 hidden on mobile) */}
         <div className="grid grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5 items-start">
           {/* Col 1 (Hidden on mobile): Tall Vibrant Orange Creator Card + Bottom Amber Spec Card */}
-          <div className="hidden lg:flex flex-col gap-4 sm:gap-5">
+          <div className="brand-col-outer hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#FF7A2F] to-[#FF9B54] h-[300px] sm:h-[330px] shadow-md">
               <img
                 src="/progenz.png"
@@ -214,24 +262,21 @@ const ForBrands = () => {
               <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
                 <div>
                   <p className="font-moderustic font-extrabold text-sm text-[#1C1917] leading-tight">
-                    {activePreset.creator1.name}
+                    Ananya
                   </p>
                   <p className="text-[11px] text-stone-500">{activePreset.creator1.city}</p>
                 </div>
                 <span className="text-xs font-black text-[#EA580C]">
-                  {activePreset.creator1.coins}
+                  Pune
                 </span>
               </div>
             </div>
 
             <div className="rounded-3xl bg-[#FBBF24] p-5 h-[145px] flex flex-col justify-between text-[#1C1917] shadow-sm">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#1C1917]/70">
-                Open Coin Briefs
+                Open Funds Briefs
               </span>
               <div>
-                <p className="font-display font-extrabold text-lg leading-tight">
-                  {activePreset.budget}
-                </p>
                 <p className="text-xs font-semibold text-[#1C1917]/80 mt-0.5">
                   Shown upfront before creators pitch
                 </p>
@@ -240,8 +285,8 @@ const ForBrands = () => {
           </div>
 
           {/* Col 2: Tall Mint/Sage Creator Card (Stepped Down) */}
-          <div className="mt-6 sm:mt-10 lg:mt-14">
-            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#BFE3C0] h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
+          <div className="brand-col-mid mt-6 sm:mt-10 lg:mt-14">
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-indigo-300 h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
                 src="/malegenz.png"
                 alt={activePreset.creator2.name}
@@ -250,19 +295,19 @@ const ForBrands = () => {
               <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
                 <div className="min-w-0">
                   <p className="font-moderustic font-extrabold text-[10px] sm:text-sm text-[#1C1917] leading-tight truncate">
-                    {activePreset.creator2.name}
+                    Ajay
                   </p>
                   <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">{activePreset.creator2.city}</p>
                 </div>
                 <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
-                  {activePreset.creator2.coins}
+                  Nashik
                 </span>
               </div>
             </div>
           </div>
 
           {/* Col 3 (Center): Sparkle Mark + Golden Creator Card + Dark Pill CTA */}
-          <div className="flex flex-col items-center gap-3 sm:gap-5 lg:mt-4">
+          <div className="brand-col-center flex flex-col items-center gap-3 sm:gap-5 lg:mt-4">
             <span className="hidden lg:flex w-9 h-9 rounded-full text-[#EA580C] items-center justify-center">
             </span>
 
@@ -275,19 +320,19 @@ const ForBrands = () => {
               <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
                 <div className="min-w-0">
                   <p className="font-moderustic font-extrabold text-[10px] sm:text-sm text-[#1C1917] leading-tight truncate">
-                    {activePreset.creator3.name}
+                    Trisha
                   </p>
                   <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">{activePreset.creator3.city}</p>
                 </div>
                 <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
-                  {activePreset.creator3.coins}
+                  Mumbai
                 </span>
               </div>
             </div>
 
             <div className="hidden lg:flex flex-col items-center gap-2.5 w-full">
               <Link
-                to="/creators"
+                to={user ? '/creators' : '/register'}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1C1917] hover:bg-[#EA580C] text-white text-xs font-black uppercase tracking-wider transition-colors shadow-lg"
               >
                 Find My Creators <ArrowUpRight size={15} />
@@ -302,7 +347,7 @@ const ForBrands = () => {
           </div>
 
           {/* Col 4: Tall Sky-Blue / Lavender UGC Flow Card (Stepped Down) */}
-          <div className="mt-6 sm:mt-10 lg:mt-14">
+          <div className="brand-col-mid mt-6 sm:mt-10 lg:mt-14">
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#A5D8F3] h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
                 src="/fgenz.png"
@@ -317,14 +362,14 @@ const ForBrands = () => {
                   <p className="text-[9px] sm:text-[11px] text-stone-500 truncate">Fashion</p>
                 </div>
                 <span className="hidden sm:inline text-xs font-black text-[#EA580C] shrink-0">
-                  3,000 coins
+                  Lucknow
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Col 5 (Hidden on mobile): Top UGC Physical Product Card + Bottom Dark Escrow Card */}
-          <div className="hidden lg:flex flex-col gap-4 sm:gap-5">
+          {/* Col 5 (Hidden on mobile): Top UGC Physical Product Card + Bottom Dark Card */}
+          <div className="brand-col-outer hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-[#C7E6C5] h-[300px] sm:h-[330px] shadow-md">
               <img
                 src="/foodz.png"
@@ -339,21 +384,21 @@ const ForBrands = () => {
                   <p className="text-[11px] text-stone-500">Food</p>
                 </div>
                 <span className="text-xs font-black text-[#EA580C]">
-                  4,500
+                  Indore
                 </span>
               </div>
             </div>
 
             <div className="rounded-3xl bg-[#14533C] p-5 h-[145px] flex flex-col justify-between text-white shadow-sm">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-200">
-                Escrow Safety Net
+                Locked Safety Net
               </span>
               <div>
                 <p className="font-display font-extrabold text-lg leading-tight">
                   10-Day Auto-Release
                 </p>
                 <p className="text-xs text-emerald-100/85 mt-0.5">
-                  Coins stay protected until delivery
+                  Funds stay protected until delivery
                 </p>
               </div>
             </div>
@@ -363,7 +408,7 @@ const ForBrands = () => {
         {/* Mobile CTA below 3-column staggered collage */}
         <div className="lg:hidden flex flex-col items-center gap-2.5 mt-7">
           <Link
-            to="/creators"
+            to={user ? '/creators' : '/register'}
             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1C1917] hover:bg-[#EA580C] text-white text-xs font-black uppercase tracking-wider transition-colors shadow-lg"
           >
             Find My Creators <ArrowUpRight size={15} />
@@ -407,7 +452,7 @@ const ForBrands = () => {
                   },
                   {
                     title: 'Slow Cold DMs & Ghosting',
-                    desc: 'Messaging dozens of creators manually only to wait days for replies—or get ignored.'
+                    desc: 'Messaging dozens of creators manually only to wait days for replies or get ignored.'
                   },
                   {
                     title: 'Opaque Rates & Agency Markups',
@@ -448,15 +493,15 @@ const ForBrands = () => {
                   },
                   {
                     title: 'Direct Pitches in One Place',
-                    desc: 'Post a brief once and review ready-to-shoot applicants—no scattered DM outreach.'
+                    desc: 'Post a brief once and review ready-to-shoot applicants no scattered DM outreach.'
                   },
                   {
-                    title: 'Transparent Campaign Coins',
-                    desc: 'Display your exact coin budget upfront so aligned creators apply without rate guesswork.'
+                    title: 'Transparent Campaign Fund',
+                    desc: 'Display your exact budget upfront so aligned creators apply without rate guesswork.'
                   },
                   {
-                    title: 'Escrow, Watermarks & Return Tracking',
-                    desc: 'Coins stay locked in escrow until you approve the watermarked preview (and confirm return, if enabled).'
+                    title: 'Watermarks & Return Tracking',
+                    desc: 'Fund stay locked in until you approve the watermarked preview (and confirm return, if enabled).'
                   }
                 ].map((item) => (
                   <div key={item.title} className="py-4 sm:py-5 flex items-start gap-4">
@@ -476,7 +521,7 @@ const ForBrands = () => {
               </div>
 
               <Link
-                to="/creators"
+                to={user ? '/creators' : '/register'}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-black uppercase tracking-wider transition-colors shadow-md shadow-orange-500/15"
               >
                 Find Verified Creators <ArrowUpRight size={14} />
@@ -491,7 +536,7 @@ const ForBrands = () => {
         <div className="max-w-6xl mx-auto">
           <div className="max-w-2xl mb-12 sm:mb-14">
             <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#1C1917] leading-[1.08] mb-3">
-              Know more before you lock coins.
+              Know more before you pay.
             </h2>
             <p className="text-stone-500 text-sm sm:text-base font-medium">
               The creator may look right. Make sure the collaboration fits your brief too.
@@ -501,7 +546,7 @@ const ForBrands = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-0 mb-12 sm:mb-14">
             {[
               ['UGC Portfolio', 'Verified Deals Done', 'City & Location'],
-              ['Campaign Coins', 'Instagram Reach', 'Engagement Rate'],
+              ['Campaign Funds', 'Instagram Reach', 'Engagement Rate'],
               ['Content Niche', 'Physical vs. Digital Fit', 'Aadhaar KYC Status']
             ].map((col, colIdx) => (
               <div key={colIdx} className="divide-y divide-stone-200 border-t border-stone-200">
@@ -521,7 +566,7 @@ const ForBrands = () => {
               See. Compare. Choose with confidence.
             </p>
             <Link
-              to="/creators"
+              to={user ? '/creators' : '/register'}
               className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-black uppercase tracking-wider border border-[#1C1917] shadow-[3px_3px_0px_#1C1917] transition-all"
             >
               Explore Creators
@@ -536,7 +581,7 @@ const ForBrands = () => {
           {/* Left: Everything You Ask Answered Upfront */}
           <div className="lg:col-span-7">
             <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#1C1917] leading-[1.08] mb-8">
-              Every Creator Question.
+              Every Brands Question.
               <br />
               <span className="font-sans italic font-extrabold text-[#EA580C]">
                 Answered
@@ -554,7 +599,7 @@ const ForBrands = () => {
                 [
                   { q: '“What’s their real reach?”', a: 'Verified Stats.' },
                   { q: '“Have they finished real deals?”', a: 'Deals Done.' },
-                  { q: '“Will they fit our coin budget?”', a: 'Open Coins.' }
+                  { q: '“Will they fit our budget?”', a: 'Open Fund.' }
                 ]
               ].map((col, idx) => (
                 <div key={idx} className="divide-y divide-stone-200 border-t border-b border-stone-200">
@@ -574,7 +619,7 @@ const ForBrands = () => {
             </div>
 
             <p className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#1C1917] leading-snug">
-              Spend your time picking the right creator—not chasing basic details in DMs.
+              Spend your time picking the right creator not chasing basic details in DMs.
             </p>
           </div>
 
@@ -583,14 +628,11 @@ const ForBrands = () => {
             <div className="max-w-sm mx-auto lg:ml-auto rounded-3xl bg-white border-2 border-[#1C1917] shadow-[5px_5px_0px_#1C1917] overflow-hidden">
               <div className="relative h-64 bg-orange-50 overflow-hidden">
                 <img
-                  src="/pgenz.png"
+                  src="/procard.png"
                   alt="Riya Kapoor verified creator profile"
                   className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full bg-[#EA580C] text-white text-[10px] font-black uppercase tracking-wider">
-                    PRO
-                  </span>
                   <span className="px-2.5 py-1 rounded-full bg-white/95 text-emerald-700 text-[10px] font-extrabold">
                     KYC Verified
                   </span>
@@ -648,15 +690,15 @@ const ForBrands = () => {
               {[
                 {
                   title: 'Digital / Shoutout Campaigns',
-                  desc: 'No physical product needed. The deal production clock begins immediately once escrow is funded.'
+                  desc: 'No physical product needed. The deal production clock begins immediately once funded.'
                 },
                 {
                   title: 'UGC Creator Deal (Physical or No-Product)',
-                  desc: 'Ship a physical product with external courier tracking—the shoot timer pauses until the creator confirms delivery—or pick No Product Needed to start right away.'
+                  desc: 'Ship a physical product with external courier tracking the shoot timer pauses until the creator confirms delivery or pick No Product Needed to start right away.'
                 },
                 {
-                  title: 'Optional Return Parcel & Open Coin Budget',
-                  desc: 'Sending a high-value sample or gadget? Tick Product Must Be Returned After Shoot so escrow holds coins until video approval and return confirmation.'
+                  title: 'Optional Return Parcel & Open Budget',
+                  desc: 'Sending a high-value sample or gadget? Tick Product Must Be Returned After Shoot so holds funds until video approval and return confirmation.'
                 }
               ].map((item) => (
                 <div key={item.title} className="py-4 sm:py-5">
@@ -709,18 +751,16 @@ const ForBrands = () => {
                   <button
                     type="button"
                     onClick={() => setCampaignModel('digital')}
-                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3 ${
-                      campaignModel === 'digital'
-                        ? 'border-[#EA580C] bg-orange-50/40'
-                        : 'border-stone-200 hover:border-stone-300 bg-white'
-                    }`}
+                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3 ${campaignModel === 'digital'
+                      ? 'border-[#EA580C] bg-orange-50/40'
+                      : 'border-stone-200 hover:border-stone-300 bg-white'
+                      }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        campaignModel === 'digital'
-                          ? 'bg-[#EA580C] text-white'
-                          : 'bg-stone-100 text-stone-500'
-                      }`}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${campaignModel === 'digital'
+                        ? 'bg-[#EA580C] text-white'
+                        : 'bg-stone-100 text-stone-500'
+                        }`}
                     >
                       <Zap size={15} />
                     </span>
@@ -729,7 +769,7 @@ const ForBrands = () => {
                         Digital / Shoutout
                       </p>
                       <p className="text-[11px] text-stone-500 leading-snug mt-0.5">
-                        No physical products. Instant production clock upon escrow funding.
+                        No physical products. Instant production clock locked funding.
                       </p>
                     </div>
                   </button>
@@ -737,18 +777,16 @@ const ForBrands = () => {
                   <button
                     type="button"
                     onClick={() => setCampaignModel('ugc')}
-                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3 ${
-                      campaignModel === 'ugc'
-                        ? 'border-[#EA580C] bg-orange-50/40'
-                        : 'border-stone-200 hover:border-stone-300 bg-white'
-                    }`}
+                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3 ${campaignModel === 'ugc'
+                      ? 'border-[#EA580C] bg-orange-50/40'
+                      : 'border-stone-200 hover:border-stone-300 bg-white'
+                      }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        campaignModel === 'ugc'
-                          ? 'bg-[#EA580C] text-white'
-                          : 'bg-stone-100 text-stone-500'
-                      }`}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${campaignModel === 'ugc'
+                        ? 'bg-[#EA580C] text-white'
+                        : 'bg-stone-100 text-stone-500'
+                        }`}
                     >
                       <Package size={15} />
                     </span>
@@ -799,10 +837,10 @@ const ForBrands = () => {
                       <Coins size={16} className="text-[#EA580C]" />
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                          Campaign Budget (Coins)
+                          Campaign Budget
                         </p>
                         <p className="font-display font-extrabold text-sm text-[#1C1917]">
-                          50,000 Coins
+                          50,000
                         </p>
                       </div>
                     </div>
@@ -821,11 +859,10 @@ const ForBrands = () => {
                     <button
                       type="button"
                       onClick={() => setNeedsProduct(false)}
-                      className={`text-left p-3.5 rounded-xl border bg-white transition-all cursor-pointer ${
-                        !needsProduct
-                          ? 'border-[#EA580C] ring-1 ring-[#EA580C]'
-                          : 'border-stone-200 hover:border-stone-300'
-                      }`}
+                      className={`text-left p-3.5 rounded-xl border bg-white transition-all cursor-pointer ${!needsProduct
+                        ? 'border-[#EA580C] ring-1 ring-[#EA580C]'
+                        : 'border-stone-200 hover:border-stone-300'
+                        }`}
                     >
                       <p className="text-xs font-extrabold text-[#1C1917]">
                         No Product Needed
@@ -838,11 +875,10 @@ const ForBrands = () => {
                     <button
                       type="button"
                       onClick={() => setNeedsProduct(true)}
-                      className={`text-left p-3.5 rounded-xl border bg-white transition-all cursor-pointer ${
-                        needsProduct
-                          ? 'border-[#EA580C] ring-1 ring-[#EA580C]'
-                          : 'border-stone-200 hover:border-stone-300'
-                      }`}
+                      className={`text-left p-3.5 rounded-xl border bg-white transition-all cursor-pointer ${needsProduct
+                        ? 'border-[#EA580C] ring-1 ring-[#EA580C]'
+                        : 'border-stone-200 hover:border-stone-300'
+                        }`}
                     >
                       <p className="text-xs font-extrabold text-[#1C1917]">
                         Brand Ships Physical Product
@@ -880,11 +916,10 @@ const ForBrands = () => {
                         className="w-full text-left rounded-xl bg-white border border-stone-200 p-3.5 flex items-start gap-3 cursor-pointer"
                       >
                         <span
-                          className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${
-                            returnProduct
-                              ? 'bg-[#2563EB] text-white'
-                              : 'border border-stone-300 bg-white'
-                          }`}
+                          className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center text-[10px] font-black shrink-0 ${returnProduct
+                            ? 'bg-[#2563EB] text-white'
+                            : 'border border-stone-300 bg-white'
+                            }`}
                         >
                           {returnProduct ? '✓' : ''}
                         </span>
@@ -895,8 +930,8 @@ const ForBrands = () => {
                           </p>
                           <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
                             {returnProduct
-                              ? 'Escrow coins hold until video approval AND return warehouse delivery confirmation.'
-                              : 'Creator keeps the product after shoot—no return parcel needed.'}
+                              ? 'Locked funds hold until video approval AND return warehouse delivery confirmation.'
+                              : 'Creator keeps the product after shoot no return parcel needed.'}
                           </p>
                         </div>
                       </button>
@@ -947,11 +982,10 @@ const ForBrands = () => {
                       key={applicant.name}
                       type="button"
                       onClick={() => setSelectedApplicant(idx)}
-                      className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                        isActive
-                          ? 'border-[#EA580C] bg-orange-50/40'
-                          : 'border-stone-200/80 hover:border-stone-300 bg-white'
-                      }`}
+                      className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isActive
+                        ? 'border-[#EA580C] bg-orange-50/40'
+                        : 'border-stone-200/80 hover:border-stone-300 bg-white'
+                        }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
@@ -969,11 +1003,10 @@ const ForBrands = () => {
                         </div>
                       </div>
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
-                          isActive
-                            ? 'bg-[#EA580C] text-white'
-                            : 'bg-stone-100 text-stone-600'
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${isActive
+                          ? 'bg-[#EA580C] text-white'
+                          : 'bg-stone-100 text-stone-600'
+                          }`}
                       >
                         {isActive ? 'Inspecting' : 'View'}
                       </span>
@@ -1038,8 +1071,8 @@ const ForBrands = () => {
                   desc: 'Open any applicant’s KYC-verified profile to see their past GrowFox deals and real UGC samples before deciding.'
                 },
                 {
-                  title: 'Select & Lock Escrow in One Click',
-                  desc: 'Shortlist the best creator for your brief, lock campaign coins into escrow, and open the Deal Room.'
+                  title: 'Select & Lock in One Click',
+                  desc: 'Shortlist the best creator for your brief, lock campaign funds into secured-funds, and open the Deal Room.'
                 }
               ].map((item) => (
                 <div key={item.title} className="py-4 sm:py-5">
@@ -1067,7 +1100,7 @@ const ForBrands = () => {
       <section id="brand-flow" className="bg-[#11100F] text-white py-20 sm:py-28 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto">
           <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] max-w-xl mb-12 sm:mb-16">
-            Every coin transfers
+            Every transfers
             <br />
             only when{' '}
             <span className="text-[#FF8A00]">approved.</span>
@@ -1082,7 +1115,7 @@ const ForBrands = () => {
               <div className="divide-y divide-white/10">
                 {[
                   { label: 'Selection', value: 'Accept Creator First' },
-                  { label: 'Escrow', value: 'Lock Coins Before Shoot' },
+                  { label: 'Secure-lock', value: 'Lock Funds Before Shoot' },
                   { label: 'Briefing', value: 'Scripts & Drive Docs' },
                   { label: 'Preview', value: 'Watermarked Draft Review' },
                   { label: 'Release', value: 'Transfer Only on Approval' }
@@ -1102,27 +1135,25 @@ const ForBrands = () => {
             <div className="lg:col-span-7 divide-y divide-white/10 border-t border-b border-white/10">
               {[
                 { num: '01', text: 'Select the verified creator for your brief' },
-                { num: '02', text: 'Lock campaign coins into GrowFox escrow' },
+                { num: '02', text: 'Lock campaign funds into GrowFox secured-funds' },
                 { num: '03', text: 'Share shoot instructions & script documents' },
                 { num: '04', text: 'Review the creator’s watermarked preview' },
                 { num: '05', text: 'Approve the final cut (and return, if enabled)' },
-                { num: '06', text: 'Transfer coins securely & unlock clean master', highlight: true }
+                { num: '06', text: 'Transfer securely & unlock clean master', highlight: true }
               ].map((step) => (
                 <div
                   key={step.num}
                   className="py-5 sm:py-6 flex items-baseline gap-6 sm:gap-8"
                 >
                   <span
-                    className={`text-xs font-bold tracking-wider tabular-nums ${
-                      step.highlight ? 'text-[#FF8A00]' : 'text-stone-500'
-                    }`}
+                    className={`text-xs font-bold tracking-wider tabular-nums ${step.highlight ? 'text-[#FF8A00]' : 'text-stone-500'
+                      }`}
                   >
                     {step.num}
                   </span>
                   <p
-                    className={`font-display text-xl sm:text-2xl font-bold tracking-tight ${
-                      step.highlight ? 'text-[#FF8A00]' : 'text-white'
-                    }`}
+                    className={`font-display text-xl sm:text-2xl font-bold tracking-tight ${step.highlight ? 'text-[#FF8A00]' : 'text-white'
+                      }`}
                   >
                     {step.text}
                   </p>
@@ -1156,14 +1187,14 @@ const ForBrands = () => {
               {[
                 {
                   name: 'Riya Kapoor',
-                  avatar: '/pgenz.png',
+                  avatar: '/heroM.png',
                   meta: '1 UGC reel · Beauty',
                   status: 'Watermarked Preview',
                   badgeClass: 'bg-orange-50 text-[#EA580C]'
                 },
                 {
                   name: 'Aarav Mehta',
-                  avatar: '/creator_avatar_1775540021005.png',
+                  avatar: '/fgenz.png',
                   meta: '2 reels · Tech & Audio',
                   status: 'Awaiting Parcel',
                   badgeClass: 'bg-stone-100 text-stone-600'
@@ -1176,8 +1207,8 @@ const ForBrands = () => {
                   badgeClass: 'bg-emerald-50 text-emerald-700'
                 },
                 {
-                  name: 'Meera Nair',
-                  avatar: '/brand_avatar_1775539904640.png',
+                  name: 'Himanshu yelane',
+                  avatar: '/foodz.png',
                   meta: '3 product videos · Lifestyle',
                   status: 'Revision Requested',
                   badgeClass: 'bg-amber-50 text-amber-700'
@@ -1186,7 +1217,7 @@ const ForBrands = () => {
                   name: 'Kabir Sharma',
                   avatar: '/creator.png',
                   meta: '1 UGC ad · Fashion',
-                  status: 'Coins Released',
+                  status: 'Funds Released',
                   badgeClass: 'bg-[#1C1917] text-white'
                 }
               ].map((row) => (

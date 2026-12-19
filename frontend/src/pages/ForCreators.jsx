@@ -1,27 +1,67 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { ArrowRight, ArrowUpRight, Coins, Package, Send, ShieldCheck, Star, Zap } from 'lucide-react';
 
 const ForCreators = () => {
+  const { user } = useAuth();
   const [showcaseTab, setShowcaseTab] = useState('Portfolio');
 
   useEffect(() => {
-    document.title = 'For Creators — Transparent Brand & UGC Deals for Micro & Mid-Range Creators | GrowFox';
+    document.title = 'For Creators | Transparent Brand & UGC Deals for Micro & Mid-Range Creators | GrowFox';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'GrowFox connects micro and mid-range creators with verified brands. See transparent campaign coins upfront, handle physical UGC shipping cleanly, and get paid via escrow.'
+        'GrowFox connects micro and mid-range creators with verified brands. See transparent campaign funds upfront, handle physical UGC shipping cleanly, and get paid.'
       );
     }
   }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] font-sans selection:bg-orange-100 selection:text-[#EA580C]">
+      <style>{`
+        @keyframes heroModelIn {
+          0% {
+            opacity: 0;
+            transform: translateY(48px) scale(0.9);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        @keyframes heroFadeUp {
+          0% {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .hero-model-in {
+          animation: heroModelIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+        }
+        .hero-fade-up {
+          animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .hero-fade-up-delay {
+          animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-model-in,
+          .hero-fade-up,
+          .hero-fade-up-delay {
+            animation: none;
+          }
+        }
+      `}</style>
       {/* 1. Editorial Hero (Full-Width Light Orange + Scaled Elements + #995ed9 Doodle) */}
       <header className="w-full px-3 sm:px-6 lg:px-10 pt-8 pb-16 sm:pt-12 sm:pb-24 overflow-x-clip">
         {/* Top Split Headline Row (Model head overlaps between left & right on desktop) */}
-        <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_240px_1fr] lg:grid-cols-[1fr_280px_1fr] items-start gap-2 md:gap-4 mb-2 sm:mb-3 px-2 pt-2">
+        <div className="hero-fade-up relative z-10 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_240px_1fr] lg:grid-cols-[1fr_280px_1fr] items-start gap-2 md:gap-4 mb-2 sm:mb-3 px-2 pt-2">
           {/* Tapered #995ed9 ribbon swoosh behind headline & model */}
           <svg
             aria-hidden="true"
@@ -66,7 +106,7 @@ const ForCreators = () => {
           {/* 3-Column Hero Content Grid */}
           <div className="relative z-20 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 xl:gap-12">
             {/* Left Side: Copy + Pill CTA + Creator Trust Pill */}
-            <div className="lg:col-span-4 flex flex-col space-y-0 lg:space-y-10 pb-0 lg:pb-4">
+            <div className="hero-fade-up lg:col-span-4 flex flex-col space-y-0 lg:space-y-10 pb-0 lg:pb-4">
               <div>
                 <img
                   src="/growfox.png"
@@ -78,7 +118,7 @@ const ForCreators = () => {
                   Profile That Showcase It.
                 </h1>
                 <p className="text-white/90 text-base sm:text-lg leading-relaxed font-medium max-w-md mb-6 lg:mb-7">
-                  See exact campaign coins upfront, handle physical UGC shipping stress-free, and get paid safely via escrow.
+                  See exact campaign funds upfront, handle physical UGC shipping stress-free, and get paid safely.
                 </p>
 
                 {/* Desktop CTA */}
@@ -128,7 +168,7 @@ const ForCreators = () => {
                           <Coins size={16} />
                         </span>
                         <span className="text-[10px] font-bold leading-tight">
-                          Open<br />Coins
+                          Open<br />Funds
                         </span>
                       </div>
                       <div className="flex flex-col items-center gap-1">
@@ -144,7 +184,7 @@ const ForCreators = () => {
                           <ShieldCheck size={16} />
                         </span>
                         <span className="text-[10px] font-bold leading-tight">
-                          10-Day<br />Escrow
+                          10-Day<br />lock
                         </span>
                       </div>
                     </div>
@@ -152,9 +192,9 @@ const ForCreators = () => {
 
                   {/* Larger Mobile Model Placed Close to Left Elements */}
                   <img
-                    src="/pgenz.png"
+                    src="/heroM.png"
                     alt="Indian content creator on GrowFox"
-                    className="w-full max-w-[165px] sm:max-w-[215px] h-auto self-end justify-self-start -ml-2 sm:-ml-1 relative z-10 -mb-1 object-contain object-bottom select-none drop-shadow-[0_14px_22px_rgba(28,25,23,0.18)] pointer-events-none"
+                    className="hero-model-in max-w-[130px] sm:max-w-[215px]  -ml-2 sm:-ml-1 relative z-10 -mb-1 object-contain object-bottom select-none drop-shadow-[0_14px_22px_rgba(28,25,23,0.18)] pointer-events-none"
                   />
                 </div>
               </div>
@@ -179,14 +219,14 @@ const ForCreators = () => {
             {/* Center Spacer (Desktop model sits centered & overlaps upward into the headline on lg+) */}
             <div className="hidden lg:flex lg:col-span-5 relative z-30 justify-center items-end min-h-[540px] xl:min-h-[580px]">
               <img
-                src="/pgenz.png"
+                src="/heroM.png"
                 alt="Indian content creator on GrowFox"
-                className="w-[470px] xl:w-[520px] max-w-none absolute bottom-[-56px] -top-50 left-1/2 -translate-x-1/2 object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(28,25,23,0.18)] pointer-events-none"
+                className="hero-model-in w-[470px] xl:w-[370px] max-w-none absolute bottom-[-56px] -top-50 left-1/2 -translate-x-1/2 object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(28,25,23,0.18)] pointer-events-none"
               />
             </div>
 
             {/* Right Side: 3 Feature Icons + Featured Creator Profile Card */}
-            <div className="lg:col-span-3 flex flex-col items-center lg:items-end justify-between gap-6 lg:gap-7 pb-2 lg:pb-10">
+            <div className="hero-fade-up-delay lg:col-span-3 flex flex-col items-center lg:items-end justify-between gap-6 lg:gap-7 pb-2 lg:pb-10">
               {/* Desktop 3 Mini Feature Icons */}
               <div className="hidden lg:flex items-center gap-6 sm:gap-8 text-center text-white">
                 <div className="flex flex-col items-center gap-2">
@@ -194,7 +234,7 @@ const ForCreators = () => {
                     <Coins size={20} />
                   </span>
                   <span className="text-xs sm:text-[13px] font-bold leading-tight">
-                    Open<br />Coins
+                    Open<br />Funds
                   </span>
                 </div>
                 <div className="flex flex-col items-center gap-2">
@@ -210,22 +250,19 @@ const ForCreators = () => {
                     <ShieldCheck size={20} />
                   </span>
                   <span className="text-xs sm:text-[13px] font-bold leading-tight">
-                    10-Day<br />Escrow
+                    10-Day<br />Locked
                   </span>
                 </div>
               </div>
 
               {/* Featured Creator Profile Card */}
               <div className="w-full max-w-[270px] sm:max-w-[290px] relative z-20 lg:-translate-y-7 xl:-translate-y-9">
-                <p className="hidden lg:block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white text-left lg:text-center mb-2">
-                  Creator Profile
-                </p>
                 <div className="rounded-3xl bg-white p-4 sm:p-5 shadow-lg shadow-orange-900/10 text-center">
-                  <div className="rounded-2xl overflow-hidden bg-orange-50 mb-3.5">
+                  <div className="rounded-2xl bg-violet-200 mb-3.5">
                     <img
                       src="/progenz.png"
                       alt="Verified Creator Profile preview"
-                      className="w-full h-auto max-h-60 object-contain mx-auto block"
+                      className=" h-auto max-h-70 object-contain mx-auto block"
                     />
                   </div>
                   <p className="font-moderustic font-extrabold text-base text-[#1C1917]">
@@ -235,7 +272,7 @@ const ForCreators = () => {
                     UGC &amp; Lifestyle · KYC Verified
                   </p>
                   <Link
-                    to="/creators"
+                    to={user ? '/creators' : '/register'}
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-black uppercase tracking-wider transition-colors"
                   >
                     Explore Profiles <ArrowUpRight size={14} />
@@ -257,9 +294,9 @@ const ForCreators = () => {
             <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#1C1917] leading-[1.06]">
               Your Profile Lets You{' '}
               <span className="font-sans italic font-extrabold text-[#EA580C]">
-                Create
+                Create |
               </span>
-              —Not Chase Deals.
+              Not Chase Deals.
             </h2>
           </div>
 
@@ -322,11 +359,11 @@ const ForCreators = () => {
                   },
                   {
                     title: 'Clear Deal Timelines',
-                    desc: 'Escrow locks upfront and every milestone—from shipping to approval—stays on track.'
+                    desc: 'locks upfront and every milestone from shipping to approval stays on track.'
                   },
                   {
-                    title: 'Transparent Campaign Coins',
-                    desc: 'See exact coin payouts upfront before you apply—no awkward pricing guesswork.'
+                    title: 'Transparent Campaign Fund',
+                    desc: 'See exact payouts upfront before you apply no awkward pricing guesswork.'
                   }
                 ].map((item) => (
                   <div key={item.title} className="py-4 sm:py-5 flex items-start gap-4">
@@ -374,10 +411,10 @@ const ForCreators = () => {
               </span>
             </h2>
             <p className="text-stone-600 text-base leading-relaxed font-medium max-w-md mb-7">
-              No separate portfolio website or messy media kit PDFs. Upload your best clips once—GrowFox packages your verified reach, completed deals, and UGC reels into a clean, brand-ready pitch page.
+              No separate portfolio website or messy media kit PDFs. Upload your best clips once GrowFox packages your verified reach, completed deals, and UGC reels into a clean, brand-ready pitch page.
             </p>
             <Link
-              to="/creators"
+              to={user ? '/creators' : '/register'}
               className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#EA580C] hover:text-[#C2410C] border-b border-[#EA580C]/50 hover:border-[#C2410C] pb-1 transition-colors"
             >
               See How Profiles Look <ArrowUpRight size={14} />
@@ -403,9 +440,9 @@ const ForCreators = () => {
                   <div className="flex items-center gap-4">
                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-orange-100 border-2 border-orange-100 shrink-0">
                       <img
-                        src="/pgenz.png"
+                        src="/mockup_first.jpg"
                         alt="Riya Kapoor profile avatar"
-                        className="w-full h-full object-cover object-top"
+                        className="w-20 h-30 object-cover object-top"
                       />
                     </div>
                     <div>
@@ -506,10 +543,10 @@ const ForCreators = () => {
                     </p>
                     <div className="grid grid-cols-2 gap-3 sm:gap-4">
                       {[
-                        { src: '/portfolio-skincare.jpg', title: 'Skincare Hook Reel', pos: 'object-[50%_36%]' },
-                        { src: '/portfolio-unboxing.jpg', title: 'UGC Product Unboxing', pos: 'object-center' },
-                        { src: '/portfolio-studio.jpg', title: 'Brand Studio Cut', pos: 'object-[50%_30%]' },
-                        { src: '/portfolio-lifestyle.jpg', title: 'Lifestyle Story Ad', pos: 'object-[50%_42%]' }
+                        { src: '/portfolio-skincare.jpeg', title: 'Skincare Hook Reel', pos: 'object-[50%_36%]' },
+                        { src: '/portfolio-unboxing.jpeg', title: 'UGC Product Unboxing', pos: 'object-center' },
+                        { src: '/portfolio-studio.jpeg', title: 'Brand Studio Cut', pos: 'object-[50%_30%]' },
+                        { src: '/portfolio-lifestyle.jpeg', title: 'Lifestyle Story Ad', pos: 'object-[50%_42%]' }
                       ].map((work) => (
                         <div
                           key={work.title}
@@ -534,9 +571,9 @@ const ForCreators = () => {
                 {showcaseTab === 'Verified Work' && (
                   <div className="space-y-3 py-2">
                     {[
-                      { brand: 'GlowBotanics India', type: 'Physical UGC Reel', coins: '4,500 Coins' },
-                      { brand: 'UrbanSip Studio', type: 'Digital Campaign', coins: '3,200 Coins' },
-                      { brand: 'VelvetCare Skin', type: 'Product Review Cut', coins: '5,000 Coins' }
+                      { brand: 'GlowBotanics India', type: 'Physical UGC Reel' },
+                      { brand: 'UrbanSip Studio', type: 'Digital Campaign' },
+                      { brand: 'VelvetCare Skin', type: 'Product Review Cut' }
                     ].map((deal) => (
                       <div
                         key={deal.brand}
@@ -600,11 +637,11 @@ const ForCreators = () => {
               </p>
               <div className="divide-y divide-white/10">
                 {[
-                  { label: 'Escrow', value: 'Coins Locked First' },
+                  { label: 'Secured-Funds', value: 'Fund Locked First' },
                   { label: 'Preview', value: 'Watermarked Draft' },
                   { label: 'Safety Net', value: '10-Day Auto-Release' },
                   { label: 'Final File', value: 'Clean Master After Pay' },
-                  { label: 'Shipping', value: 'External (0 Coins Spent)' }
+                  { label: 'Shipping', value: 'External (0 Spent)' }
                 ].map((row) => (
                   <div
                     key={row.label}
@@ -620,11 +657,11 @@ const ForCreators = () => {
             {/* Right: Clean Numbered Security Flow (01 -> 06) */}
             <div className="lg:col-span-7 divide-y divide-white/10 border-t border-b border-white/10">
               {[
-                { num: '01', text: 'Brand locks campaign coins in escrow' },
+                { num: '01', text: 'Brand locks campaign funds in secured-funds' },
                 { num: '02', text: 'You start filming with funds secured' },
                 { num: '03', text: 'Upload watermarked preview first' },
                 { num: '04', text: 'Brand reviews & approves your cut' },
-                { num: '05', text: 'Coins release to your wallet' },
+                { num: '05', text: 'Funds release to your wallet' },
                 { num: '06', text: 'Send clean, unwatermarked real work', highlight: true }
               ].map((step) => (
                 <div
@@ -678,7 +715,7 @@ const ForCreators = () => {
                       GlowBotanics India
                     </p>
                     <p className="text-[11px] text-stone-400">
-                      Deal Room · 4,500 Coins in Escrow
+                      Deal Room · 4,500 in secured-funds
                     </p>
                   </div>
                 </div>
@@ -719,7 +756,7 @@ const ForCreators = () => {
                 <div className="flex justify-start">
                   <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white border border-stone-200/80 px-4 py-2.5 text-[#1C1917] shadow-2xs">
                     <p className="leading-relaxed">
-                      Reviewed your watermarked preview—great hook! Just brighten the 0:08 close-up slightly and we’ll approve right away.
+                      Reviewed your watermarked preview great hook! Just brighten the 0:08 close-up slightly and we’ll approve right away.
                     </p>
                   </div>
                 </div>
@@ -776,7 +813,7 @@ const ForCreators = () => {
                 },
                 {
                   title: 'Everything Logged in One Place',
-                  desc: 'No scattered WhatsApp threads or lost emails—every agreement stays inside your Deal Room.'
+                  desc: 'No scattered WhatsApp threads or lost emails every agreement stays inside your Deal Room.'
                 }
               ].map((benefit) => (
                 <div key={benefit.title} className="py-4 sm:py-5">
@@ -801,7 +838,7 @@ const ForCreators = () => {
               Start Creating Today
             </p>
             <h2 className="font-moderustic text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-              Your creativity deserves transparent coins and guaranteed payouts.
+              Your creativity deserves transparent and guaranteed payouts.
             </h2>
             <p className="text-stone-400 text-base sm:text-lg leading-relaxed">
               Join GrowFox free, complete your verification, and apply to live campaigns built for micro &amp; mid-range creators.

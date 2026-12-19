@@ -870,7 +870,7 @@ const NewHome = () => {
                 <ArrowRight size={14} />
               </Link>
               <Link
-                to="/creators"
+                to={user ? '/creators' : '/register'}
                 className="px-6 py-3 sm:px-10 sm:py-4 rounded-xl bg-white/10 text-white font-bold text-xs sm:text-sm tracking-widest uppercase hover:bg-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 border border-white/20 active:scale-95"
               >
                 View Creators
@@ -904,7 +904,7 @@ const NewHome = () => {
                   brands, and get paid through a secure workflow.
                 </p>
                 <Link
-                  to="/campaigns"
+                  to={user ? '/campaigns' : '/register'}
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#E45318] hover:bg-[#cf450f] text-white font-bold text-sm shadow-[0_8px_20px_-4px_rgba(228,83,24,0.45)] transition-all duration-300 active:scale-95 w-fit"
                 >
                   <span>Find Campaigns</span>
@@ -935,7 +935,7 @@ const NewHome = () => {
                   and manage the collaboration from one place.
                 </p>
                 <Link
-                  to="/creators"
+                  to={user ? '/creators' : '/register'}
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg transition-all duration-300 active:scale-95 w-fit"
                 >
                   <span>Find Creators</span>
@@ -1599,7 +1599,7 @@ const NewHome = () => {
               </h2>
             </div>
             <Link
-              to="/campaigns"
+              to={user ? '/campaigns' : '/register'}
               className="group flex items-center gap-3 bg-gray-50 px-8 py-4 rounded-xl border border-gray-200 hover:border-orange-500 hover:bg-white transition-all shadow-sm"
             >
               <span className="font-black uppercase tracking-widest text-[11px] text-gray-700 group-hover:text-orange-500">
