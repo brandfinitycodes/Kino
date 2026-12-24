@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ArrowRight, ArrowUpRight, Coins, Package, Play, Plus, RotateCcw, ShieldCheck, Sparkles, Zap } from 'lucide-react';
@@ -45,43 +45,32 @@ const ForBrands = () => {
   const sampleApplicants = [
     {
       name: 'Riya Kapoor',
-      avatar: '/pgenz.png',
+      avatar: '/pgenz.webp',
       stats: '32.4K · 4.8% Eng.',
       deals: '6 Verified Deals',
       niche: 'Skincare & Beauty UGC',
       pitch: '“I can shoot a crisp 30s daylight hook + texture close-up reel within 4 days of receiving the parcel.”',
-      work: ['/portfolio-skincare.jpeg', '/portfolio-unboxing.jpeg']
+      work: ['/portfolio-skincare.webp', '/portfolio-unboxing.webp']
     },
     {
       name: 'Ananya Sharma',
-      avatar: '/procard.png',
+      avatar: '/procard.webp',
       stats: '24K · 5.2% Eng.',
       deals: '4 Verified Deals',
       niche: 'Lifestyle & Routine Reels',
       pitch: '“Happy to deliver both a Hindi/English voiceover cut and raw B-roll hooks for your ad testing.”',
-      work: ['/portfolio-lifestyle.jpeg', '/portfolio-skincare.jpeg']
+      work: ['/portfolio-lifestyle.webp', '/portfolio-skincare.webp']
     },
     {
       name: 'Meera Nair',
-      avatar: '/creator-hero-model.png',
+      avatar: '/creator-hero-model.webp',
       stats: '18.5K · 4.5% Eng.',
       deals: '3 Verified Deals',
       niche: 'Tech & Unboxing UGC',
       pitch: '“Clean studio lighting setup ready can send the watermarked preview in 72 hours.”',
-      work: ['/portfolio-studio.jpeg', '/portfolio-unboxing.jpeg']
+      work: ['/portfolio-studio.webp', '/portfolio-unboxing.webp']
     }
   ];
-
-  useEffect(() => {
-    document.title = 'For Brands | Hire Micro & Mid-Range Creators & Ship UGC Safely | GrowFox';
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Launch transparent Digital and physical-product UGC campaigns with verified micro & mid-range creators, fund lock protection, and watermarked draft reviews on GrowFox.'
-      );
-    }
-  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] font-sans selection:bg-orange-100 selection:text-[#EA580C]">
@@ -175,13 +164,19 @@ const ForBrands = () => {
             title="Explore verified creators"
           >
             <img
-              src="/creator_avatar_1775540021005.png"
+              src="/creator_avatar_1775540021005.webp"
               alt="Verified creator"
+              width={40}
+              height={40}
+              decoding="async"
               className="w-10 h-10 rounded-full object-cover border-2 border-[#FAF9F6]"
             />
             <img
-              src="/brand_avatar_1775539904640.png"
+              src="/brand_avatar_1775539904640.webp"
               alt="Verified creator"
+              width={40}
+              height={40}
+              decoding="async"
               className="w-10 h-10 rounded-full object-cover border-2 border-[#FAF9F6]"
             />
             <span className="w-10 h-10 rounded-full bg-[#1C1917] group-hover:bg-[#EA580C] text-white flex items-center justify-center border-2 border-[#FAF9F6] transition-colors">
@@ -255,8 +250,11 @@ const ForBrands = () => {
           <div className="brand-col-outer hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#FF7A2F] to-[#FF9B54] h-[300px] sm:h-[330px] shadow-md">
               <img
-                src="/progenz.png"
+                src="/progenz.webp"
                 alt={activePreset.creator1.name}
+                width={560}
+                height={774}
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
@@ -288,8 +286,12 @@ const ForBrands = () => {
           <div className="brand-col-mid mt-6 sm:mt-10 lg:mt-14">
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-indigo-300 h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
-                src="/malegenz.png"
+                src="/malegenz.webp"
                 alt={activePreset.creator2.name}
+                width={560}
+                height={996}
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
@@ -313,8 +315,12 @@ const ForBrands = () => {
 
             <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F59E0B] h-[175px] sm:h-[260px] lg:h-[300px] shadow-md">
               <img
-                src="/ggenz.png"
+                src="/ggenz.webp"
                 alt={activePreset.creator3.name}
+                width={560}
+                height={850}
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
@@ -350,8 +356,12 @@ const ForBrands = () => {
           <div className="brand-col-mid mt-6 sm:mt-10 lg:mt-14">
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#A5D8F3] h-[195px] sm:h-[320px] lg:h-[410px] shadow-md">
               <img
-                src="/fgenz.png"
+                src="/fgenz.webp"
                 alt="Watermarked draft review on GrowFox"
+                width={560}
+                height={1014}
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-x-1.5 sm:inset-x-3 bottom-1.5 sm:bottom-3 rounded-xl sm:rounded-2xl bg-white/95 px-2 sm:px-3.5 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 shadow-sm">
@@ -372,8 +382,11 @@ const ForBrands = () => {
           <div className="brand-col-outer hidden lg:flex flex-col gap-4 sm:gap-5">
             <div className="relative rounded-3xl overflow-hidden bg-[#C7E6C5] h-[300px] sm:h-[330px] shadow-md">
               <img
-                src="/foodz.png"
+                src="/foodz.webp"
                 alt="Physical product UGC campaign"
+                width={560}
+                height={996}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-white/95 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
@@ -628,8 +641,12 @@ const ForBrands = () => {
             <div className="max-w-sm mx-auto lg:ml-auto rounded-3xl bg-white border-2 border-[#1C1917] shadow-[5px_5px_0px_#1C1917] overflow-hidden">
               <div className="relative h-64 bg-orange-50 overflow-hidden">
                 <img
-                  src="/procard.png"
+                  src="/procard.webp"
                   alt="Riya Kapoor verified creator profile"
+                  width={640}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
@@ -991,6 +1008,10 @@ const ForBrands = () => {
                         <img
                           src={applicant.avatar}
                           alt={applicant.name}
+                          width={40}
+                          height={40}
+                          loading="lazy"
+                          decoding="async"
                           className="w-10 h-10 rounded-full object-cover object-top border border-stone-200 shrink-0"
                         />
                         <div className="min-w-0">
@@ -1037,6 +1058,8 @@ const ForBrands = () => {
                       <img
                         src={imgSrc}
                         alt="Creator work sample"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-center"
                       />
                     </div>
@@ -1187,35 +1210,35 @@ const ForBrands = () => {
               {[
                 {
                   name: 'Riya Kapoor',
-                  avatar: '/heroM.png',
+                  avatar: '/heroM.webp',
                   meta: '1 UGC reel · Beauty',
                   status: 'Watermarked Preview',
                   badgeClass: 'bg-orange-50 text-[#EA580C]'
                 },
                 {
                   name: 'Aarav Mehta',
-                  avatar: '/fgenz.png',
+                  avatar: '/fgenz.webp',
                   meta: '2 reels · Tech & Audio',
                   status: 'Awaiting Parcel',
                   badgeClass: 'bg-stone-100 text-stone-600'
                 },
                 {
                   name: 'Ananya Sharma',
-                  avatar: '/creator-hero-model.png',
+                  avatar: '/creator-hero-model.webp',
                   meta: '1 reel + 3 stories · Skincare',
                   status: 'Master Delivered',
                   badgeClass: 'bg-emerald-50 text-emerald-700'
                 },
                 {
                   name: 'Himanshu yelane',
-                  avatar: '/foodz.png',
+                  avatar: '/foodz.webp',
                   meta: '3 product videos · Lifestyle',
                   status: 'Revision Requested',
                   badgeClass: 'bg-amber-50 text-amber-700'
                 },
                 {
                   name: 'Kabir Sharma',
-                  avatar: '/creator.png',
+                  avatar: '/creator-avatar.webp',
                   meta: '1 UGC ad · Fashion',
                   status: 'Funds Released',
                   badgeClass: 'bg-[#1C1917] text-white'
@@ -1229,6 +1252,10 @@ const ForBrands = () => {
                     <img
                       src={row.avatar}
                       alt={row.name}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
                       className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover object-top border border-stone-200 bg-orange-50 shrink-0"
                     />
                     <div className="min-w-0">

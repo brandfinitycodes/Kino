@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ArrowRight, ArrowUpRight, Coins, Package, Send, ShieldCheck, Star, Zap } from 'lucide-react';
@@ -6,17 +6,6 @@ import { ArrowRight, ArrowUpRight, Coins, Package, Send, ShieldCheck, Star, Zap 
 const ForCreators = () => {
   const { user } = useAuth();
   const [showcaseTab, setShowcaseTab] = useState('Portfolio');
-
-  useEffect(() => {
-    document.title = 'For Creators | Transparent Brand & UGC Deals for Micro & Mid-Range Creators | GrowFox';
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'GrowFox connects micro and mid-range creators with verified brands. See transparent campaign funds upfront, handle physical UGC shipping cleanly, and get paid.'
-      );
-    }
-  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917] font-sans selection:bg-orange-100 selection:text-[#EA580C]">
@@ -111,6 +100,7 @@ const ForCreators = () => {
                 <img
                   src="/growfox.png"
                   alt="GrowFox Logo"
+                  decoding="async"
                   className="h-11 sm:h-10 w-auto object-contain mb-2"
                 />
 
@@ -148,10 +138,10 @@ const ForCreators = () => {
                     {/* Social Proof Pill */}
                     <div className="inline-flex flex-col gap-2 px-3.5 py-2.5 rounded-2xl bg-white/25 border border-white/35 w-fit">
                       <div className="flex items-center -space-x-2">
-                        <img src="/creator_avatar_1775540021005.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
-                        <img src="/brand_avatar_1775539904640.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
-                        <img src="/creator.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
-                        <img src="/brand.png" alt="GrowFox creator" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
+                        <img src="/creator_avatar_1775540021005.webp" alt="GrowFox creator" width={28} height={28} decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
+                        <img src="/brand_avatar_1775539904640.webp" alt="GrowFox creator" width={28} height={28} decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-white" />
+                        <img src="/creator-avatar.webp" alt="GrowFox creator" width={28} height={28} decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
+                        <img src="/brand-avatar.webp" alt="GrowFox creator" width={28} height={28} decoding="async" className="w-7 h-7 rounded-full object-cover border-2 border-white bg-white" />
                       </div>
                       <div className="flex items-center gap-1.5 text-white">
                         <Star size={12} className="fill-white text-white shrink-0" />
@@ -192,8 +182,12 @@ const ForCreators = () => {
 
                   {/* Larger Mobile Model Placed Close to Left Elements */}
                   <img
-                    src="/heroM.png"
+                    src="/heroM.webp"
                     alt="Indian content creator on GrowFox"
+                    width={587}
+                    height={1402}
+                    fetchPriority="high"
+                    decoding="async"
                     className="hero-model-in max-w-[130px] sm:max-w-[215px]  -ml-2 sm:-ml-1 relative z-10 -mb-1 object-contain object-bottom select-none drop-shadow-[0_14px_22px_rgba(28,25,23,0.18)] pointer-events-none"
                   />
                 </div>
@@ -202,10 +196,10 @@ const ForCreators = () => {
               {/* Desktop Bottom-left Social Proof Pill */}
               <div className="hidden lg:inline-flex flex-col gap-3 px-5 py-4 rounded-2xl bg-white/25 border border-white/35 w-fit">
                 <div className="flex items-center -space-x-2.5">
-                  <img src="/creator_avatar_1775540021005.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
-                  <img src="/brand_avatar_1775539904640.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
-                  <img src="/creator.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white bg-white" />
-                  <img src="/brand.png" alt="GrowFox creator" className="w-10 h-10 rounded-full object-cover border-2 border-white bg-white" />
+                  <img src="/creator_avatar_1775540021005.webp" alt="GrowFox creator" width={40} height={40} decoding="async" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
+                  <img src="/brand_avatar_1775539904640.webp" alt="GrowFox creator" width={40} height={40} decoding="async" className="w-10 h-10 rounded-full object-cover border-2 border-white" />
+                  <img src="/creator-avatar.webp" alt="GrowFox creator" width={40} height={40} decoding="async" className="w-10 h-10 rounded-full object-cover border-2 border-white bg-white" />
+                  <img src="/brand-avatar.webp" alt="GrowFox creator" width={40} height={40} decoding="async" className="w-10 h-10 rounded-full object-cover border-2 border-white bg-white" />
                 </div>
                 <div className="flex items-center gap-2 text-white">
                   <Star size={14} className="fill-white text-white" />
@@ -219,8 +213,12 @@ const ForCreators = () => {
             {/* Center Spacer (Desktop model sits centered & overlaps upward into the headline on lg+) */}
             <div className="hidden lg:flex lg:col-span-5 relative z-30 justify-center items-end min-h-[540px] xl:min-h-[580px]">
               <img
-                src="/heroM.png"
+                src="/heroM.webp"
                 alt="Indian content creator on GrowFox"
+                width={587}
+                height={1402}
+                fetchPriority="high"
+                decoding="async"
                 className="hero-model-in w-[470px] xl:w-[370px] max-w-none absolute bottom-[-56px] -top-50 left-1/2 -translate-x-1/2 object-contain object-bottom select-none drop-shadow-[0_18px_28px_rgba(28,25,23,0.18)] pointer-events-none"
               />
             </div>
@@ -260,8 +258,12 @@ const ForCreators = () => {
                 <div className="rounded-3xl bg-white p-4 sm:p-5 shadow-lg shadow-orange-900/10 text-center">
                   <div className="rounded-2xl bg-violet-200 mb-3.5">
                     <img
-                      src="/progenz.png"
+                      src="/progenz.webp"
                       alt="Verified Creator Profile preview"
+                      width={560}
+                      height={774}
+                      fetchPriority="high"
+                      decoding="async"
                       className=" h-auto max-h-70 object-contain mx-auto block"
                     />
                   </div>
@@ -442,6 +444,8 @@ const ForCreators = () => {
                       <img
                         src="/mockup_first.jpg"
                         alt="Riya Kapoor profile avatar"
+                        loading="lazy"
+                        decoding="async"
                         className="w-20 h-30 object-cover object-top"
                       />
                     </div>
@@ -543,10 +547,10 @@ const ForCreators = () => {
                     </p>
                     <div className="grid grid-cols-2 gap-3 sm:gap-4">
                       {[
-                        { src: '/portfolio-skincare.jpeg', title: 'Skincare Hook Reel', pos: 'object-[50%_36%]' },
-                        { src: '/portfolio-unboxing.jpeg', title: 'UGC Product Unboxing', pos: 'object-center' },
-                        { src: '/portfolio-studio.jpeg', title: 'Brand Studio Cut', pos: 'object-[50%_30%]' },
-                        { src: '/portfolio-lifestyle.jpeg', title: 'Lifestyle Story Ad', pos: 'object-[50%_42%]' }
+                        { src: '/portfolio-skincare.webp', title: 'Skincare Hook Reel', pos: 'object-[50%_36%]' },
+                        { src: '/portfolio-unboxing.webp', title: 'UGC Product Unboxing', pos: 'object-center' },
+                        { src: '/portfolio-studio.webp', title: 'Brand Studio Cut', pos: 'object-[50%_30%]' },
+                        { src: '/portfolio-lifestyle.webp', title: 'Lifestyle Story Ad', pos: 'object-[50%_42%]' }
                       ].map((work) => (
                         <div
                           key={work.title}
@@ -555,6 +559,8 @@ const ForCreators = () => {
                           <img
                             src={work.src}
                             alt={work.title}
+                            loading="lazy"
+                            decoding="async"
                             className={`w-full h-full object-cover ${work.pos} group-hover:scale-105 transition-transform duration-300`}
                           />
                           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3 py-2.5">
@@ -706,8 +712,12 @@ const ForCreators = () => {
               <div className="px-5 py-4 bg-[#11100F] text-white flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/brand_avatar_1775539904640.png"
+                    src="/brand_avatar_1775539904640.webp"
                     alt="Brand avatar"
+                    width={36}
+                    height={36}
+                    loading="lazy"
+                    decoding="async"
                     className="w-9 h-9 rounded-full object-cover border border-white/20"
                   />
                   <div>

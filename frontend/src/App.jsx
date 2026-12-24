@@ -7,6 +7,7 @@ import { SocketProvider } from './context/SocketContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import RouteSeo from './components/RouteSeo';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
 
@@ -175,6 +176,7 @@ const App = () => {
         <ThemeProvider>
           <SocketProvider>
             <Router>
+              <RouteSeo />
               <ScrollToTop />
               <div className="min-h-screen flex flex-col">
                 <Navbar />
